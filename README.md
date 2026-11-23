@@ -144,3 +144,33 @@ python3 -m http.server 8000
 ```
 
 (O service worker só registra em HTTPS, mas todo o resto funciona em localhost.)
+
+## Skylog — acompanhamento de voos (`flights/`)
+
+Um segundo app, independente do Investor Management, na pasta `flights/`
+(abre em `…/flights/`). Também é PWA, sem dependências e sem build.
+
+- **Voos** — lista de próximos e anteriores com contagem regressiva, status
+  (programado, embarque, em voo, pousou, atrasado, cancelado) e aviso de
+  conexão apertada. Para adicionar: número do voo, data, origem, destino e
+  horários locais; a chegada é estimada pela distância até você ajustar.
+- **Detalhe** — mapa com a rota em círculo máximo e a posição do avião,
+  progresso, horários nos dois fusos, duração, distância, diferença de fuso,
+  assento, aeronave e localizador. Compartilhar, exportar para o calendário
+  (`.ics`), editar, registrar atraso/cancelamento e excluir.
+- **Passaporte** — voos, distância, tempo no ar, aeroportos, países,
+  companhias, rotas mais voadas e mapa de tudo, com filtro por ano.
+- **Ajustes** — idioma (português/inglês), km ou milhas, relógio 12/24h,
+  backup em JSON e voos de exemplo.
+
+O status e a posição são calculados pelos horários informados — o app **não
+recebe dados ao vivo** de companhias aéreas ou radar. Os dados ficam só no
+aparelho (`localStorage`).
+
+Arquivos: `core.js` (lógica pura, testada), `map.js` (mapa em canvas),
+`app.js` (interface), `airports.js` (aeroportos — mwgg/Airports, MIT) e
+`world.js` (contornos — Natural Earth, domínio público).
+
+```bash
+node test/flights.test.js
+```

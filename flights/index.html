@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skylog</title>
+  <meta name="description" content="Track your flights, see them on the map and keep a logbook of everywhere you have flown.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Skylog">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="tabs" aria-label="Sections">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M6 22c5-9 12-13 20-13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 4.2"/><circle cx="6" cy="22" r="2.4" fill="#fff"/><circle cx="26" cy="9" r="2.4" fill="#fff"/></svg>
+      </div>
+      <a class="tab" href="#/" data-tab="flights">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.500l7 2.500 2.500 7L21 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m10 13 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="tabFlights"></span>
+      </a>
+      <a class="tab" href="#/passport" data-tab="passport">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-i18n="tabPassport"></span>
+      </a>
+      <a class="tab" href="#/settings" data-tab="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-i18n="tabSettings"></span>
+      </a>
+    </nav>
+    <main class="panes">
+      <section class="pane pane-list" id="list" aria-live="off"></section>
+      <section class="pane pane-detail" id="detail"></section>
+    </main>
+  </div>
+
+  <dialog id="sheet" class="sheet"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="world.js"></script>
+  <script src="airports.js"></script>
+  <script src="core.js"></script>
+  <script src="map.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
