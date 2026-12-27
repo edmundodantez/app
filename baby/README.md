@@ -9,7 +9,12 @@ does not touch.
 ## What it does
 
 - **Today**: the current week of pregnancy, days to go, this week's five jobs,
-  a short guide for the week, the next visit and list progress.
+  the next visit and list progress, plus "Your baby this week": a drawing of
+  the baby beside a fruit or vegetable of about the same size, average length
+  and weight, two things that are developing (with the dates later milestones
+  are expected, worked out from the due date) and one way a partner can help.
+  The drawings are original SVG illustrations generated in `index.html`
+  (`babySvg`, `fruitSvg`); there are no image files.
 - **Weeks**: five practical jobs a week for weeks 11 to 40, each with the guide
   for that week.
 - **Lists**: hospital bag and safety checklists (car seat, safe sleep, home,
