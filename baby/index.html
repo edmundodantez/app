@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our baby plan</title>
+<meta name="description" content="Shared pregnancy and baby planner: weekly jobs, week-by-week guide, checklists, visits and a baby log.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EDF2EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Baby plan">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-screen phone app. Fixed top bar, scrolling view, bottom tabs. Cards on a cool green-grey ground; amber marks "now". */
+:root{--bg:#EDF2EF;--surface:#FFFFFF;--ink:#14261F;--muted:#586A62;--line:#D7E0DB;--accent:#1D6A56;--accent-ink:#FFFFFF;--soft:#E1EDE7;--sun:#C97E12;--sun-soft:#FBEFD9;--danger:#B23B2A;
+--display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1513;--surface:#17211D;--ink:#E7F0EB;--muted:#9AABA3;--line:#293832;--accent:#63C5A7;--accent-ink:#0B1411;--soft:#1E2E28;--sun:#F1B75F;--sun-soft:#33291A;--danger:#EC8571}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1513;--surface:#17211D;--ink:#E7F0EB;--muted:#9AABA3;--line:#293832;--accent:#63C5A7;--accent-ink:#0B1411;--soft:#1E2E28;--sun:#F1B75F;--sun-soft:#33291A;--danger:#EC8571}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top h1{font-size:19px;flex:1}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--accent);white-space:nowrap}
+button.pill{border:0;cursor:pointer}
+.pill.warn{background:var(--sun-soft);color:var(--sun)}
+.iconbtn{border:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;height:36px;padding:0 12px;font-weight:600;font-size:14px;cursor:pointer}
+</style>
+<div id="app">
+<header class="top">
+  <h1>Our baby plan</h1>
+  <button type="button" id="sync" class="pill warn" data-act="sync">This phone only</button>
+  <button class="iconbtn" id="gear" type="button">Settings</button>
+</header>
+
+<style>
+#view{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:18px}
+.card h3{font-size:15px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sun);margin:0}
+.hero{background:var(--accent);color:var(--accent-ink);border:0}
+.hero .big{font:700 34px/1.05 var(--display);letter-spacing:-.02em}
+.hero .sub{color:inherit;opacity:.85}
+.hero .facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:600}
+.bar{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--accent-ink) 22%,transparent)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--accent-ink)}
+.bar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--accent);opacity:.9}
+.barlabels{display:flex;font-size:11px;opacity:.8;font-weight:600}
+.rows{display:flex;flex-direction:column;margin:0 -6px}
+.row{display:flex;gap:12px;align-items:flex-start;text-align:left;background:none;border:0;padding:10px 6px;border-radius:10px;cursor:pointer;width:100%}
+.row + .row{border-top:1px solid var(--line);border-radius:0}
+.box{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);margin-top:1px;display:grid;place-items:center}
+.row[aria-checked="true"] .box{background:var(--accent);border-color:var(--accent)}
+.row[aria-checked="true"] .box::after{content:"";width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.row b{font-weight:600}
+.row small{color:var(--muted);font-size:14px}
+.row[aria-checked="true"] b{text-decoration:line-through;color:var(--muted);font-weight:500}
+.count{font-size:13px;font-weight:600;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink);text-align:center;text-decoration:none;display:inline-block}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.btn.danger{background:none;color:var(--danger);border:1px solid var(--danger)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.size{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--soft);color:var(--accent);font-weight:700;font-size:13px;padding:4px 10px;border-radius:8px}
+.chip.now{background:var(--sun-soft);color:var(--sun)}
+.guide p{margin:0}
+.guide p + p{margin-top:8px}
+.guide strong{font-weight:700}
+.note{font-size:13px;color:var(--muted);margin:0}
+.linkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.linkrow:first-of-type{border-top:0}
+.linkrow span{color:var(--muted);font-size:14px;font-weight:600}
+details.week{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+details.week.now{border-color:var(--sun)}
+details.week summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px}
+details.week summary::-webkit-details-marker{display:none}
+details.week summary .w{font:700 16px var(--display);flex:none}
+details.week summary .d{color:var(--muted);font-size:13px;flex:1;min-width:0}
+details.week .in{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.tri{font:700 14px var(--display);color:var(--muted);margin:6px 2px 0}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.signs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.visit h3{font-size:16px}
+.visit .when{font-weight:700;color:var(--accent);font-size:14px}
+.visit ul{margin:0;padding-left:18px}
+.visit pre{margin:0;white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--soft);border-radius:12px;padding:10px;min-width:0}
+.tile span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.tile b{display:block;font:700 17px var(--display);overflow-wrap:anywhere}
+.tile small{font-size:12px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.log{display:flex;flex-direction:column}
+.log .day{font-size:13px;font-weight:700;color:var(--muted);padding:10px 0 4px}
+.ev{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ev time{font-variant-numeric:tabular-nums;font-weight:600;width:74px;flex:none;font-size:14px}
+.ev div{flex:1;min-width:0}
+.ev button{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.ev button.sure{color:var(--danger)}
+</style>
+<main id="view"><section class="card"><h2>Loading your plan…</h2><p class="sub">Your weeks, lists and visits appear here in a moment.</p></section></main>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:700}
+.tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current="page"]{color:var(--accent);background:var(--soft)}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#today" data-tab="today"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Today</a>
+  <a href="#weeks" data-tab="weeks"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Weeks</a>
+  <a href="#lists" data-tab="lists"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Lists</a>
+  <a href="#visits" data-tab="visits"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.500-7 10-7 10z"/></svg>Visits</a>
+  <a href="#baby" data-tab="baby"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M5 21a7 7 0 0 1 14 0M10 9h.01M14 9h.01"/></svg>Baby</a>
+</nav>
+</div>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet[hidden]{display:none}
+#sheet form{background:var(--surface);width:100%;max-width:560px;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#sheet h2{font-size:20px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.f input,.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-weight:400;font-size:16px;width:100%;min-width:0}
+.f textarea{min-height:92px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{display:flex;gap:6px;flex-wrap:wrap}
+.choice label{flex:1;min-width:84px}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer}
+.choice input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.choice input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.suggest{background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.suggest h3{font-size:15px}
+.suggest .note{margin:0}
+.qs{display:flex;flex-direction:column;gap:6px}
+.q{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;font-size:15px;width:100%}
+.q span{flex:none;font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:6px;padding:2px 7px;margin-top:1px;min-width:48px;text-align:center}
+.q[disabled]{opacity:.6;cursor:default}
+.q[disabled] span{color:var(--muted)}
+.sql{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;overflow-x:auto;margin:0;white-space:pre}
+.fold{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fold summary{font-weight:700;cursor:pointer}
+.fold > *:not(summary){margin-top:10px}
+.fold ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.msg{background:var(--sun-soft);color:var(--sun);border-radius:10px;padding:10px;font-weight:600;font-size:14px;margin:0}
+.msg:empty{display:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;max-width:88%;z-index:6;text-align:center}
+#toast[hidden]{display:none}
+</style>
+<div id="sheet" hidden><form id="sheetform" novalidate></form></div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+/* ---------- Content. Append to these lists; do not reorder, because saved ticks are keyed by position. ---------- */
+const JOBS = {
+11:[["Put every prenatal visit you already have on a shared calendar.","Add the clinic's phone number to both phones."],
+    ["Start one shared place for questions to ask at visits.","The Visits tab here works: add the next visit and type questions as they come up."],
+    ["Ask which first-trimester screening tests your provider offers.","Ask what each one costs with your insurance."],
+    ["Check what your health plan covers for prenatal care and the birth.","Ask for the deductible, the out-of-pocket maximum and which hospitals are in network."],
+    ["Decide together when and how you will share the news.","Agree on who hears it first."]],
+12:[["Ask both employers for the written parental leave policy.","Ask how much is paid, for how long, and how much notice they need."],
+    ["Start a baby budget with three lines.","One-time buys, monthly costs, and income during time off. Rough numbers are fine."],
+    ["Book a dental check-up.","Mention the pregnancy when you book."],
+    ["Take the first bump photo.","The same spot each month makes a good series."],
+    ["Ask your provider what exercise is fine from here.","Write the answer down so you both know."]],
+13:[["Tell the people you want to tell in person first.","Then decide what, if anything, goes online."],
+    ["Plan when to tell work.","Read the leave policy before that talk."],
+    ["List what has to change at home: a room, a car, a schedule.","Pick the one that takes longest and start there."],
+    ["Look at your emergency savings together.","Decide what cushion you want in place before the birth."],
+    ["Ask when the anatomy ultrasound will be.","It is usually between 18 and 22 weeks. Book it early if you can."]],
+14:[["Start a shared list of baby names.","Collect first. Vetoes come later."],
+    ["Look into childcare near you, even if you will not need it for months.","Some places have long waiting lists."],
+    ["Find out how to add a baby to your health plan.","Ask how many days you have after the birth, and what documents they need."],
+    ["Pick one place for all baby paperwork.","A paper folder at home and a shared folder on your phones."],
+    ["Plan a few days away together while travel is still easy.","Check the dates with your provider first."]],
+15:[["Sort clothes: what still fits, what is needed.","Borrow before you buy."],
+    ["Start talking about who you would name as guardian.","It goes in a will later. The talk takes longer than the paperwork."],
+    ["Check life and disability insurance for both of you.","Ask HR what you already have through work."],
+    ["Ask relatives and friends what baby items they can lend.","Keep a list so you do not buy doubles."],
+    ["Start your questions for the anatomy ultrasound visit.","Add them to that visit in the Visits tab."]],
+16:[["Choose where the baby will sleep for the first months.","Measure the space before you buy anything."],
+    ["Start the baby registry or wish list.","Add the big items first: sleep space, car seat, stroller."],
+    ["Read about infant car seats and pick the type you want.","An infant seat with a base, or a convertible seat used from birth."],
+    ["Ask which classes your provider recommends, and when to take them.","Birth, newborn care, feeding and infant CPR are the usual four."],
+    ["Set one regular evening a week that is only for the two of you.","Put it on the calendar like any other appointment."]],
+17:[["Walk through your home and list what needs fixing before a baby lives there.","Start with smoke and carbon monoxide alarms."],
+    ["Compare two or three pediatric practices near you.","Check that they take your insurance and how after-hours calls work."],
+    ["Set a budget for the baby's room or corner.","Decide what is new and what is second-hand."],
+    ["Talk about what you each want the first weeks at home to look like.","Visitors, sleep, meals and work."],
+    ["Write down family health history from both sides.","The pediatrician will ask for it at the first visit."]],
+18:[["Confirm the date and time of the anatomy ultrasound.","Ask whether a partner can come and whether you get photos."],
+    ["Finish your question list for the ultrasound.","Keep it on your phone so it is there on the day."],
+    ["Buy or borrow the clothing basics that are missing.","Comfort first."],
+    ["Research strollers and decide what matters to you.","Weight, fold, and whether your car seat clicks in."],
+    ["Ask your provider when movement is usually felt.","Note the date when it first happens."]],
+19:[["Tell work, if you have not yet, and ask for the leave forms.","Ask who your contact is and what deadlines apply."],
+    ["Ask HR which job-protected leave applies to each of you.","Ask them to confirm it in writing."],
+    ["Sketch the leave calendar: who is off, and when.","Decide whether to overlap or take turns."],
+    ["Decide when to share the registry.","Family often asks earlier than you expect."],
+    ["Improve the sleep setup if nights are getting harder.","Extra pillows or a body pillow are the usual fix."]],
+20:[["Mark the halfway point with something you both enjoy.","Twenty weeks down."],
+    ["Write down what was said at the anatomy ultrasound.","Add it to the visit in the Visits tab, with any follow-up."],
+    ["Anchor tall furniture and TVs to the wall.","It is easier to do before the room fills up."],
+    ["Pick the sleep space: bassinet, crib or play yard.","Check it meets current safety standards. Avoid inclined sleepers."],
+    ["Pick a date for a baby shower, if you want one.","Ask who would like to host."]],
+21:[["Order the crib or bassinet.","Ask about delivery times."],
+    ["Sign up for a birth class.","Many fill up. Aim to finish by about week 35."],
+    ["Sign up for an infant CPR and first aid class.","Both of you, and any regular caregiver."],
+    ["Ask your insurer how to get a breast pump through the plan.","Many US plans cover one. Ask when you can order it."],
+    ["Start a list of people who offered help.","Next to each name, write one thing they could do."]],
+22:[["Finish painting and dusty jobs in the baby's room.","Doing them now gives the room weeks to air out."],
+    ["Plan the room layout.","Sleep, changing, a chair for feeding, storage."],
+    ["Check the car: does a rear-facing seat fit behind the front seats?","Try a floor model if a shop allows it."],
+    ["Update the budget with real prices from the registry.","Mark what you expect as gifts."],
+    ["Book a photo session, if you want one.","Weeks 28 to 34 are the usual window."]],
+23:[["Choose the car seat and stroller.","Check the seat's weight and height limits and its manufacture date."],
+    ["Ask the hospital about pre-registration.","Many let you fill in the forms online weeks ahead."],
+    ["Draft a will, or update the one you have.","Name a guardian."],
+    ["Set a reminder to update beneficiaries after the birth.","Insurance and retirement accounts."],
+    ["Collect ten easy dinners you can both cook.","These become the freezer meals later."]],
+24:[["Ask when the glucose screening is and how to prepare.","It is usually done between 24 and 28 weeks."],
+    ["Ask how often visits will be in the third trimester.","Put the new visits on the shared calendar."],
+    ["Buy the car seat, if you have decided.","Register it with the maker so you get recall notices."],
+    ["Wash and sort hand-me-downs by size.","Label the boxes."],
+    ["Talk about feeding plans and the support each of you wants.","Write down who to call for help with feeding."]],
+25:[["Ask two pediatricians for a meet-and-greet.","Bring your questions about visits, calls and vaccines."],
+    ["Assemble the crib or bassinet.","Fitted sheet only: no bumpers, pillows or blankets."],
+    ["Set up a changing place with supplies within reach.","One hand stays on the baby, so everything else must be close."],
+    ["Decide on diapers and buy a first small supply.","Buy little of the newborn size. Babies outgrow it fast."],
+    ["Send shower invitations, if you are having one.","Include the registry link."]],
+26:[["Write a first version of your birth preferences.","One page: who is there, pain relief wishes, feeding wishes. Review it with your provider."],
+    ["Ask the hospital about tours and visitor rules.","Ask how many support people may stay overnight."],
+    ["Ask about vaccines in pregnancy, and for people who will be around the baby.","Tdap is usually given between 27 and 36 weeks."],
+    ["Choose your pediatrician.","Save the office and after-hours numbers in both phones."],
+    ["Check that leave paperwork is filed at work.","Keep copies in the baby folder."]],
+27:[["Go back through earlier weeks and give each open job a date.","Or drop it."],
+    ["Ask whether and how to keep track of the baby's movements.","Follow the method your provider gives you."],
+    ["Install the car seat base and read the manual together.","Both of you should be able to do it alone."],
+    ["Book a car seat check with a certified technician.","Search for a Child Passenger Safety Technician near you."],
+    ["Stock up on household basics.","Less shopping later."]],
+28:[["Confirm where the baby will be born, and pre-register.","Keep the confirmation in the baby folder."],
+    ["Put the third-trimester visits on the shared calendar.","Visits usually get more frequent from here."],
+    ["Agree leave dates with work, in writing.","Include what happens if the baby comes early."],
+    ["Review the big items: what is bought, what is missing.","Order anything with a long delivery time."],
+    ["Start a who-to-call list.","Provider, hospital, pediatrician, and two helpers."]],
+29:[["Tour the hospital or birth center, in person or online.","Learn where to park and which entrance is open at night."],
+    ["Take the birth class, if you have not yet.","Go together."],
+    ["Ask helpers for specific things.","A meal, a grocery run, a dog walk. People say yes to clear requests."],
+    ["Check the budget for the first three months.","Use the real leave pay figures."],
+    ["Write three questions for the next visit.","Add them in the Visits tab."]],
+30:[["Take the infant CPR class.","Save the class notes where you can find them."],
+    ["Finish setting up the baby's sleep space.","Use the Safe sleep section in Lists."],
+    ["Order whatever is still missing.","Leave time for returns."],
+    ["Start handover notes for work.","What someone needs to know if you leave suddenly."],
+    ["Choose who looks after pets, plants and mail during the hospital stay.","Give them a key and a short list."]],
+31:[["Ask the pediatrician when the first visit happens after the birth.","It is usually within a few days of going home."],
+    ["Pick the home jobs that must be done before the birth.","Choose two. Let the rest go."],
+    ["Get the exact steps for adding the baby to your insurance.","Write down the deadline and the documents."],
+    ["Put the key numbers in both phones.","Provider, hospital, pediatrician, helpers."],
+    ["Plan how you get to the hospital at any hour.","Name a backup driver who can come day or night."]],
+32:[["Drive the route to the hospital once.","Find the parking and the night entrance."],
+    ["Wash the baby's first clothes, sheets and swaddles.","Put them away in one place."],
+    ["Set up a diaper station.","Diapers, wipes, cream and spare clothes."],
+    ["Clear freezer space and start cooking double.","Label each meal with the date."],
+    ["Go over your birth preferences with your provider.","Print two copies afterwards."]],
+33:[["Start packing the hospital bag.","Use the Hospital bag list and tick items as you pack."],
+    ["Get the car seat installation checked.","Bring the seat manual and the car manual."],
+    ["Practice with the stroller and the car seat buckles.","A few times each, so it is easy when you are tired."],
+    ["Put the papers for the birth in one folder.","IDs, insurance cards, pre-registration, birth preferences."],
+    ["Freeze a few more meals.","Aim for two weeks of dinners."]],
+34:[["Finish the Safe sleep section in Lists.","Go through it together."],
+    ["Check used or borrowed gear for recalls and expiry dates.","Car seats have an expiration date on the label."],
+    ["Practice a diaper change and a swaddle.","A doll or a soft toy works."],
+    ["Stock the house.","Toiletries, pantry basics, pet food."],
+    ["Set bills to pay automatically for the next two months.","Check the dates around the due date."]],
+35:[["Finish packing the bag and put it by the door or in the car.","Add the last-minute items to a note on top."],
+    ["Ask your provider when to call and when to come in.","Write the answer down and keep a copy in the bag."],
+    ["Agree on visitors for the first weeks.","Who, when, and for how long."],
+    ["Split the home jobs for after the birth.","Cooking, shopping, laundry: a name next to each."],
+    ["Set up a place to rest at home for recovery.","Water, snacks, a charger and pillows within reach."]],
+36:[["Ask about the group B strep test.","It is usually done at 36 to 37 weeks."],
+    ["Talk about how you will share the nights at first.","Agree on a plan to try, and review it after a few nights."],
+    ["Read the Warning signs section in Lists together.","Know where the list is when you need it."],
+    ["Find out who to call with questions after the birth, day and night.","Save the numbers in both phones."],
+    ["Keep the car fueled and ready.","Bag in or by the car, seat installed."]],
+37:[["Show each other where everything is in the bag.","Either of you should find things fast."],
+    ["Find feeding support before you need it.","Ask the hospital or your provider for a name and a number."],
+    ["Plan for a longer hospital stay, just in case.","Ask helpers who could cover a few more days."],
+    ["Clear space on your phones for photos and video.","Back up first."],
+    ["Plan a quiet evening together.","Something easy that you both enjoy."]],
+38:[["Finish the work handover and write your away message.","Leave it ready to switch on."],
+    ["Fill the fridge and cupboards with easy food.","Things you can eat with one hand."],
+    ["Send helpers the plan for the first weeks.","Who does what, and when, in one message."],
+    ["Set up a spot for night feeds.","A dim light, water and a phone charger."],
+    ["Keep plans small and close to home.","Move what you can to after the first weeks."]],
+39:[["Put the bags and papers where you can grab them.","Tell your backup person where they are."],
+    ["Talk through the day of the birth, step by step.","Who does what, from leaving home to coming back."],
+    ["Get the home ready to come back to.","Clean sheets, clear floors."],
+    ["Check your leave dates at work once more.","Confirm who you tell when labor starts."],
+    ["Ask each other every day how you are feeling.","Then ask what would help today."]],
+40:[["Ask your provider what the plan is for the coming days.","Write down the answer and the date of the next visit."],
+    ["Plan small things to do while you wait.","A walk, a film, a meal with a friend."],
+    ["Write a short reply for people who ask for news.","Something like: no news yet, we will tell you."],
+    ["Update your helpers and backup driver.","Tell them you will message when things start."],
+    ["Refresh the snacks and check the chargers in the bag.","Swap anything that has expired."]]
+};
+
+const GUIDE = {
+10:["1.2 in","0.1 oz","All the main organs have formed and are starting to work. Fingers and toes are separating.","Tiredness and nausea are common now and often ease over the next few weeks.","If your provider offers first-trimester screening, it is usually done between about 10 and 14 weeks."],
+11:["1.6 in","0.25 oz","The head is still about half the body's length. Bones begin to harden, and the baby stretches and kicks, though it is too early to feel.","The uterus is rising out of the pelvis. Appetite may start to come back.","A nuchal translucency ultrasound, if you choose one, is usually done between 11 and 14 weeks."],
+12:["2.1 in","0.5 oz","Reflexes begin: fingers curl and the mouth makes sucking movements. The kidneys start making urine.","For many women nausea starts to ease around now.",""],
+13:["2.9 in","0.8 oz","Fingerprints form and the vocal cords are developing.","This is the last week of the first trimester. Energy often improves from here.",""],
+14:["3.4 in","1.5 oz","The face can squint and frown. Fine hair called lanugo starts to cover the body.","The second trimester begins. Many women feel their best in these middle months.",""],
+15:["4 in","2.5 oz","The baby can sense light through closed eyelids, and the legs are growing longer than the arms.","A stuffy nose and sensitive gums are common, from the extra blood flow.","A second-trimester blood screening, if offered, is usually done between 15 and 22 weeks."],
+16:["4.6 in","3.5 oz","Eyes and ears are close to their final position, and the baby can make a fist.","First flutters of movement are often felt between now and week 22, and later with a first baby.",""],
+17:["5.1 in","5 oz","Cartilage is turning to bone, and fat starts to form under the skin.","The bump is usually visible now. Balance can shift as it grows.",""],
+18:["5.6 in","6.7 oz","The ears stand out from the head and the baby may begin to hear sounds.","Feeling dizzy after standing up fast is common. Rising slowly helps.","The anatomy ultrasound is usually scheduled between 18 and 22 weeks."],
+19:["6 in","8.5 oz","A waxy coating called vernix forms to protect the skin. The senses are developing fast.","A sharp pull low on the sides, called round ligament pain, is common as the uterus grows.",""],
+20:["10 in head to heel","10.5 oz","Halfway. The baby swallows amniotic fluid and has regular cycles of sleep and waking.","The top of the uterus is about level with the navel.","Anatomy ultrasound window: 18 to 22 weeks."],
+21:["10.5 in","12.7 oz","Movements grow from flutters to clear kicks. Eyebrows and eyelids are formed.","Heartburn and leg cramps may begin.",""],
+22:["10.9 in","15 oz","Lips, eyelids and eyebrows are more distinct. The baby looks like a small newborn.","Movement patterns may show: quieter when mom moves, busier when she rests.",""],
+23:["11.4 in","1.1 lb","Hearing is sharper, and loud sounds may cause a startle. The lungs are growing blood vessels to prepare for breathing.","Some swelling in the feet and ankles by evening is common.",""],
+24:["11.8 in","1.3 lb","The lungs start making surfactant, which helps them inflate after birth. The skin is still thin and wrinkled.","Backache is common as the bump grows.","Glucose screening is usually done between 24 and 28 weeks."],
+25:["13.6 in","1.5 lb","The baby is putting on fat and the skin is smoothing out.","Sleep can get harder. Side sleeping with pillows often helps.",""],
+26:["14 in","1.7 lb","The eyes begin to open, and the baby may respond to familiar voices.","Practice tightenings called Braxton Hicks may start. Ask your provider how to tell them from labor.",""],
+27:["14.4 in","1.9 lb","The baby sleeps and wakes on a schedule and may hiccup, which feels like small rhythmic taps.","This is the last week of the second trimester.","The Tdap vaccine is usually given between 27 and 36 weeks. Ask which other vaccines your provider recommends."],
+28:["14.8 in","2.2 lb","The third trimester begins. The eyes can open and close and sense light.","Visits usually become every two weeks from about now.","Many providers ask you to pay attention to daily movement from 28 weeks. Ask how they want it tracked. If mom's blood type is Rh negative, an injection is usually given around now."],
+29:["15.2 in","2.5 lb","Muscles and lungs keep maturing, and the head grows to make room for the brain.","Heartburn, constipation and shortness of breath are common as space gets tight.",""],
+30:["15.7 in","2.9 lb","Eyesight is developing, and the baby can tell light from dark.","Tiredness often returns in the third trimester.",""],
+31:["16.2 in","3.3 lb","The baby can turn the head from side to side and is filling out.","Braxton Hicks tightenings may be more noticeable.",""],
+32:["16.7 in","3.75 lb","Toenails and fingernails are formed. Many babies settle head down in the coming weeks.","Shortness of breath is common while the baby sits high.",""],
+33:["17.2 in","4.2 lb","The skull bones stay soft and separate, which helps at birth. Antibodies are passing from mom to the baby.","Finding a comfortable sleep position gets harder.",""],
+34:["17.7 in","4.7 lb","The lungs and nervous system continue to mature. Fat layers will help control body temperature after birth.","Swelling in the feet and ankles is common. Sudden or severe swelling is on the Warning signs list.",""],
+35:["18.2 in","5.25 lb","There is less room to tumble, so movement feels more like rolls and stretches. It should stay regular.","Frequent bathroom trips return as the baby sits lower.",""],
+36:["18.7 in","5.8 lb","The baby sheds most of the lanugo and vernix and may drop lower into the pelvis.","Visits usually become weekly from 36 weeks.","The group B strep test is usually done at 36 to 37 weeks."],
+37:["19.1 in","6.3 lb","Early term. The baby practices breathing movements, sucking and gripping.","Ask your provider which signs of labor mean call, and which mean come in.",""],
+38:["19.6 in","6.8 lb","The organs are ready for life outside, and the grasp is firm.","Rest when you can. Short walks are usually fine if your provider agrees.",""],
+39:["20 in","7.25 lb","Full term starts at 39 weeks. The baby keeps adding fat for temperature control.","Keep the phone charged and the who-to-call list close.",""],
+40:["20.2 in","7.6 lb","Due week. Only a small share of babies arrive on the due date itself.","A week or two either side of the due date is common.","Ask what the plan is if you pass the due date."]
+};
+
+const LISTS = {
+bag:{title:"Hospital bag",sections:[
+ ["For mom",[["m1","Photo ID and insurance card"],["m2","Phone and a long charging cable"],["m3","Robe or loose, comfortable clothes"],["m4","Nursing bras or soft bras"],["m5","Non-slip socks and slippers"],["m6","Toiletries, lip balm and hair ties"],["m7","Glasses or contact lenses, if used"],["m8","Going-home outfit in a loose size"],["m9","Snacks and a water bottle"],["m10","Pillow from home, in a colored pillowcase"],["m11","Regular medicines your provider says to bring"]]],
+ ["For baby",[["b1","Car seat installed in the car"],["b2","Going-home outfit in two sizes"],["b3","Two swaddles or light blankets"],["b4","Hat and socks"],["b5","Pediatrician's name and phone number"]]],
+ ["For the partner",[["p1","Change of clothes and something warm"],["p2","Toiletries"],["p3","Snacks and a refillable bottle"],["p4","Charger and power bank"],["p5","Pillow and light blanket for the night"],["p6","List of people to tell, in the order you agreed"]]],
+ ["Papers",[["d1","Pre-registration confirmation"],["d2","Birth preferences, two copies"],["d3","Leave forms the hospital may need to sign"],["d4","Who-to-call list on paper, in case a phone dies"]]]
+]},
+safety:{title:"Safety",sections:[
+ ["Car seat",[["c1","Rear-facing seat chosen that fits your car and a newborn's weight"],["c2","Expiration date checked on the label, and recalls looked up"],["c3","Installed by the manual: tight, at the correct recline angle"],["c4","Installation checked by a certified technician"],["c5","Practiced: harness snug, chest clip at armpit level"],["c6","Agreed: no bulky coats or padding under the harness"],["c7","A seat or base in each car that will carry the baby"]]],
+ ["Safe sleep",[["s1","Baby sleeps on the back for every sleep, naps included"],["s2","Firm, flat surface: a crib, bassinet or play yard that meets current safety standards"],["s3","Fitted sheet only: no pillows, blankets, bumpers or soft toys"],["s4","Baby's sleep space is in your room, on its own surface"],["s5","No inclined sleepers, loungers or nursing pillows for sleep"],["s6","Plan to move the baby to the sleep space after falling asleep in a car seat, swing or carrier"],["s7","Home and car are smoke-free"]]],
+ ["Home",[["h1","Working smoke and carbon monoxide alarms on every floor"],["h2","Tall furniture and TVs anchored to the wall"],["h3","Water heater set to 120°F or lower"],["h4","Poison Control saved in both phones: 1-800-222-1222"],["h5","Pediatrician's after-hours number saved in both phones"],["h6","Infant CPR class taken"]]],
+ ["Warning signs",[["x1","We both read the warning signs for mom"],["x2","We asked the pediatrician when to call about the baby"]]]
+]}
+};
+const MOM_SIGNS = ["Headache that will not go away or gets worse","Dizziness or fainting","Changes in vision","Fever of 100.4°F or higher","Extreme swelling of the hands or face","Thoughts about harming yourself or the baby","Trouble breathing","Chest pain or a fast-beating heart","Severe nausea and throwing up","Severe belly pain that does not go away","The baby's movement stopping or slowing during pregnancy","Vaginal bleeding or fluid leaking during pregnancy","Heavy bleeding or bad-smelling fluid after the birth","Swelling, redness or pain in a leg","Overwhelming tiredness"];
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const isYmd = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const parseYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d, 12); };
+const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const fmtDate = (d, o) => d.toLocaleDateString("en-US", o || {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+const fmtShort = d => d.toLocaleDateString("en-US", {month:"short", day:"numeric"});
+const fmtTime = d => d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"});
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const FIRST_WEEK = 11, LAST_WEEK = 40;
+
+/* Pregnancy dates. Week N starts N*7 days after the start of pregnancy; the due date is day 280. */
+function preg(dueStr, today){
+  const due = parseYmd(dueStr), left = dayNum(due) - dayNum(today || new Date()), ga = 280 - left;
+  return {due, left, ga, week: Math.floor(ga/7), day: ((ga % 7) + 7) % 7};
+}
+function weekStart(dueStr, w){ const d = parseYmd(dueStr); d.setDate(d.getDate() - (40 - w) * 7); return d; }
+const trimester = w => w < 14 ? "First trimester" : w < 28 ? "Second trimester" : "Third trimester";
+function ago(ms){
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return m + "m";
+  const h = Math.floor(m / 60);
+  if (h < 48) return h + "h " + (m % 60) + "m";
+  return Math.floor(h / 24) + "d";
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3800);
+}
+
+/* Questions to suggest for a visit, by the week of pregnancy on the day of the visit. [first week, last week, label, questions] */
+const QUESTIONS = [
+[0,13,"first trimester",["Is the due date confirmed by the ultrasound measurements?","Which screening tests do you offer now, and what does each one tell us?","Are my current medicines and supplements fine to continue?","Which foods or activities should I avoid?","What exercise and travel are fine in the coming weeks?","Which symptoms mean we should call right away, and what number do we use after hours?","When is the next visit, and what happens at it?"]],
+[14,17,"early second trimester",["When will the anatomy ultrasound be, and can my partner come?","Do you recommend a second-trimester blood screening for us?","When should I expect to feel the baby move?","Are my weight and blood pressure where you want them?","Are there limits on exercise, travel or sleeping position from here?","Which vaccines do you recommend during pregnancy, and when?"]],
+[18,22,"anatomy ultrasound weeks",["What did the anatomy ultrasound show, and is a follow-up scan needed?","Where is the placenta, and does its position change anything?","Is the baby's growth on track for the dates?","What movement should I be feeling by now?","When is the glucose screening, and how do I prepare?","Which classes do you recommend, and when should we take them?"]],
+[23,27,"late second trimester",["When is the glucose screening, or what were the results?","When should I get the Tdap vaccine, and which other vaccines do you recommend?","Should the people who will be around the baby get any vaccines?","Is my blood type Rh negative, and do I need an injection?","Should I keep track of the baby's movements, and how?","What are the signs of early labor, and when do we call?","How often will visits be in the third trimester?"]],
+[28,31,"early third trimester",["How should I keep track of movement, and what change means we call?","What did the glucose and blood tests show?","Which hospital do you deliver at, and how do we pre-register?","Who would be at the birth if you are not on call?","What pain relief options are there, and when do we decide?","Can we go over our birth preferences with you?","Until which week is travel fine?"]],
+[32,35,"mid third trimester",["What position is the baby in, and what happens if it is not head down?","Is the baby's growth on track, and will there be another ultrasound?","When do we call, and when do we come in? Which number at night?","What happens when we arrive at the hospital?","When would you recommend an induction, and how does it work?","What should we know about a cesarean birth, in case one is needed?","When is the group B strep test?"]],
+[36,37,"last weeks before term",["What was the group B strep result, and what does it mean for the birth?","Is the baby head down?","Will you check the cervix at these visits, and can we choose?","Which signs of labor mean call, and which mean come in?","What do we do if the water breaks before contractions start?","How long would you wait past the due date?","Who do we call with feeding questions after the birth?"]],
+[38,40,"term",["What is the plan if we reach or pass the due date?","Do you recommend any extra monitoring from here?","When would you recommend an induction, and what are the options?","What should make us come in right away?","What happens in the first hours after the birth: skin-to-skin, feeding, tests?","When is the visit after the birth, and who do we call before then?"]],
+[41,43,"past the due date",["What monitoring do you recommend now, and how often?","When would you schedule an induction, and what are the options?","What change in movement means we come in right away?","What are the risks of waiting longer compared with inducing now?","Is there anything that helps labor start that you recommend?","When is the next check?"]]
+];
+const AFTER_BIRTH = ["For the baby: is weight gain on track?","For the baby: how many feeds and wet diapers should we expect each day?","For the baby: which vaccines and screenings come next, and when?","For the baby: when should we call about a fever or other symptoms?","For mom: is recovery on track, and what is normal for bleeding and pain?","For mom: who can help with feeding or with mood changes?","For mom: when can exercise and driving start again?"];
+/* The questions that fit a visit on the given date, or null when the date or due date is missing. */
+function questionsFor(dateStr){
+  if (!isYmd(dateStr)) return null;
+  const d = parseYmd(dateStr);
+  if (isYmd(S.settings.born) && dayNum(d) >= dayNum(parseYmd(S.settings.born))) return {title:"Suggested questions for a visit after the birth", list:AFTER_BIRTH};
+  if (!isYmd(S.settings.dueDate)) return null;
+  const p = preg(S.settings.dueDate, d);
+  if (p.ga < 0) return null;
+  if (p.week > 43) return {title:"Suggested questions for a visit after the birth", list:AFTER_BIRTH};
+  const set = QUESTIONS.find(q => p.week >= q[0] && p.week <= q[1]);
+  return set ? {title:"Suggested questions for week " + p.week + " (" + set[2] + ")", when:"You will be " + p.week + " weeks, " + plural(p.day, "day") + " on that day.", list:set[3]} : null;
+}
+
+/* ---------- State ---------- */
+/* What the views read. It is rebuilt from `state` by derive(). */
+const S = {loaded:false, settings:{}, checks:{}, visits:[]};
+const UI = {tab:"today", list:"bag", open:new Set(), sheet:null, armed:null};
+const TABS = ["today","weeks","lists","visits","baby"];
+
+/* ---------- Saved data: one document that two phones can merge ----------
+   Every record carries `u`, the time it was last changed. Merging two copies keeps, for each record,
+   the one changed last, so edits made on two phones at the same time are both kept.
+   settings: {field: {v, u}}   checks: {id: {v: 1 or 0, u}}   visits: {id: {...fields, u} or {del:1, u}}
+   events (baby log): {id: {t, at, end, k, oz, min, u} or {del:1, at, u}} */
+const STATE_KEY = "babyplan.state.v1", KEEP_DAYS = 60;
+let state = {v:1, settings:{}, checks:{}, visits:{}, events:{}};
+function stable(x){
+  if (x === null || typeof x !== "object") return JSON.stringify(x === undefined ? null : x);
+  if (Array.isArray(x)) return "[" + x.map(stable).join(",") + "]";
+  return "{" + Object.keys(x).sort().map(k => JSON.stringify(k) + ":" + stable(x[k])).join(",") + "}";
+}
+const rec = x => x && typeof x === "object" && !Array.isArray(x) ? x : null;
+function newer(a, b){
+  a = rec(a); b = rec(b);
+  if (!a) return b; if (!b) return a;
+  const ua = +a.u || 0, ub = +b.u || 0;
+  if (ua !== ub) return ub > ua ? b : a;
+  return stable(b) > stable(a) ? b : a;
+}
+function mergeMaps(a, b){
+  a = rec(a) || {}; b = rec(b) || {};
+  const out = {};
+  for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) { const r = newer(a[k], b[k]); if (r) out[k] = r; }
+  return out;
+}
+function mergeState(a, b){
+  a = rec(a) || {}; b = rec(b) || {};
+  const out = {v:1, settings:mergeMaps(a.settings, b.settings), checks:mergeMaps(a.checks, b.checks), visits:mergeMaps(a.visits, b.visits), events:mergeMaps(a.events, b.events)};
+  const cut = Date.now() - KEEP_DAYS * 864e5;
+  for (const id in out.events) { const e = out.events[id]; if ((+e.at || +e.u || 0) < cut) delete out.events[id]; }
+  return out;
+}
+function derive(){
+  const g = k => { const r = rec(state.settings[k]); return r && r.v != null ? r.v : null; };
+  S.settings = {dueDate:g("dueDate"), babyName:g("babyName"), born:g("born")};
+  S.checks = {};
+  for (const id in state.checks) if (state.checks[id].v) S.checks[id] = 1;
+  S.visits = Object.keys(state.visits).filter(id => !state.visits[id].del).map(id => Object.assign({}, state.visits[id], {id}));
+}
+const Store = {
+  load(){
+    try { const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); if (rec(raw)) state = mergeState(raw, {}); } catch (e) {}
+    derive(); S.loaded = true;
+  },
+  write(){ try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { toast("This phone could not save the change."); } },
+  commit(){ this.write(); derive(); render(); Cloud.markDirty(); },
+  /* Take a merged copy from the other phone or from a backup. */
+  replace(next){ state = next; this.write(); derive(); render(); },
+  setCheck(id, on){ state.checks[id] = {v: on ? 1 : 0, u: Date.now()}; this.commit(); },
+  saveSettings(patch){ const u = Date.now(); for (const k in patch) state.settings[k] = {v: patch[k], u}; this.commit(); },
+  saveVisit(v){ const id = v.id || rid(), body = Object.assign({}, v, {u: Date.now()}); delete body.id; state.visits[id] = body; this.commit(); },
+  deleteVisit(id){ state.visits[id] = {del:1, u: Date.now()}; this.commit(); },
+  setEvent(id, ev){
+    const old = rec(state.events[id]) || {};
+    state.events[id] = ev ? Object.assign({}, old, ev, {u: Date.now()}) : {del:1, at: old.at || Date.now(), u: Date.now()};
+    this.commit();
+  }
+};
+
+/* ---------- Sync between phones (Supabase, optional) ----------
+   One sign-in shared by both phones and one row holding the whole document. Each sync reads the row,
+   merges it with this phone's copy, and writes the result back only if the row has not changed meanwhile. */
+const SETUP_SQL = `create table public.babyplan_state (
+  user_id uuid primary key default auth.uid()
+    references auth.users (id) on delete cascade,
+  rev bigint not null default 1,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.babyplan_state enable row level security;
+
+create policy "each user sees only their own row"
+  on public.babyplan_state for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete
+  on public.babyplan_state to authenticated;`;
+const Cloud = (() => {
+  const META_KEY = "babyplan.cloud.v1", TABLE = "babyplan_state", PUSH_DELAY = 1500;
+  let meta = {url:"", key:"", session:null, dirty:false, lastSync:null};
+  try { Object.assign(meta, JSON.parse(localStorage.getItem(META_KEY)) || {}); } catch (e) {}
+  const save = () => { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} };
+  let status = meta.session ? "idle" : "off", message = "", busy = null, again = false, timer = null, seq = 0;
+  const set = (code, msg) => { status = code; message = msg || ""; drawSync(); };
+  const base = () => meta.url.replace(/\/+$/, "");
+  const signedIn = () => !!(meta.session && meta.url && meta.key);
+  class CloudError extends Error { constructor(code, m){ super(m); this.code = code; } }
+  async function readErr(res){
+    let b = null; try { b = await res.json(); } catch (e) {}
+    return {msg: String((b && (b.error_description || b.msg || b.message || b.error)) || ("HTTP " + res.status)), code: b && (b.code || b.error_code)};
+  }
+  function storeSession(b){
+    meta.session = {access_token:b.access_token, refresh_token:b.refresh_token, expires_at:Math.floor(Date.now() / 1000) + (b.expires_in || 3600), user_id:b.user && b.user.id, email:b.user && b.user.email};
+    save();
+  }
+  async function auth(path, payload){
+    let res;
+    try { res = await fetch(base() + "/auth/v1/" + path, {method:"POST", headers:{apikey:meta.key, "Content-Type":"application/json"}, body:JSON.stringify(payload)}); }
+    catch (e) { throw new CloudError("offline", "No connection to the sync service."); }
+    if (!res.ok) throw new CloudError("auth", (await readErr(res)).msg);
+    return res.json();
+  }
+  async function refresh(){
+    try { storeSession(await auth("token?grant_type=refresh_token", {refresh_token: meta.session.refresh_token})); }
+    catch (e) {
+      if (e.code === "offline") throw e;
+      meta.session = null; save();
+      throw new CloudError("signedout", "The sign-in expired. Sign in again to keep syncing.");
+    }
+  }
+  async function rest(method, query, body, retry){
+    if (meta.session.expires_at - 60 < Date.now() / 1000) await refresh();
+    let res;
+    try {
+      res = await fetch(base() + "/rest/v1/" + TABLE + query, {method, headers:{apikey:meta.key, Authorization:"Bearer " + meta.session.access_token, "Content-Type":"application/json", Prefer:"return=representation"}, body: body ? JSON.stringify(body) : undefined});
+    } catch (e) { throw new CloudError("offline", "No connection. Changes stay on this phone and upload later."); }
+    if (res.status === 401 && retry !== false) { await refresh(); return rest(method, query, body, false); }
+    if (!res.ok) {
+      const e = await readErr(res);
+      if (res.status === 409) throw new CloudError("exists", e.msg);
+      if (res.status === 404 || e.code === "PGRST205" || e.code === "42P01") throw new CloudError("setup", "The table was not found. Run the setup script in Supabase first.");
+      throw new CloudError("error", e.msg);
+    }
+    return res.json();
+  }
+  const uid = () => encodeURIComponent(meta.session.user_id);
+  async function cycle(){
+    set("syncing");
+    const mine = seq;
+    const rows = await rest("GET", "?select=rev,data&user_id=eq." + uid());
+    if (!rows.length) {
+      try { await rest("POST", "", {user_id: meta.session.user_id, rev: 1, data: state}); }
+      catch (e) { if (e.code !== "exists") throw e; again = true; return; }
+    } else {
+      const remote = rows[0], merged = mergeState(state, remote.data), m = stable(merged);
+      if (m !== stable(state)) Store.replace(merged);
+      if (m !== stable(remote.data)) {
+        const out = await rest("PATCH", "?user_id=eq." + uid() + "&rev=eq." + remote.rev, {rev: remote.rev + 1, data: merged, updated_at: new Date().toISOString()});
+        if (!out.length) { again = true; return; }   /* the other phone wrote first: read again */
+      }
+    }
+    meta.dirty = seq !== mine; meta.lastSync = Date.now(); save();
+    set("synced");
+    if (meta.dirty) schedule();
+  }
+  function fail(e){
+    if (e instanceof CloudError) set(e.code === "signedout" ? "off" : e.code === "offline" ? "offline" : "error", e.message);
+    else set("error", String((e && e.message) || e));
+  }
+  function run(job){
+    if (busy) { again = true; return busy; }
+    busy = (async () => {
+      try { await job(); } catch (e) { again = false; fail(e); }
+      busy = null;
+      if (again) { again = false; return sync(); }
+      return status;
+    })();
+    return busy;
+  }
+  function sync(){ return signedIn() ? run(cycle) : Promise.resolve(status); }
+  function schedule(){ clearTimeout(timer); timer = setTimeout(() => { timer = null; sync(); }, PUSH_DELAY); }
+  return {
+    status: () => ({code: status, message}),
+    info: () => ({url: meta.url, key: meta.key, email: meta.session && meta.session.email, signedIn: signedIn(), lastSync: meta.lastSync}),
+    sync,
+    markDirty(){ seq++; if (!meta.dirty) { meta.dirty = true; save(); } if (signedIn()) schedule(); },
+    async signIn(url, key, email, password, create){
+      meta.url = String(url || "").trim(); meta.key = String(key || "").trim();
+      if (!/^https:\/\/[^\s/]+/.test(meta.url) && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(meta.url)) throw new CloudError("auth", "The project URL looks wrong. It should be like https://xxxx.supabase.co");
+      if (!meta.key) throw new CloudError("auth", "Enter the project's public key (anon or publishable).");
+      if (!email || !password) throw new CloudError("auth", "Enter the email and password.");
+      save();
+      const body = await auth(create ? "signup" : "token?grant_type=password", {email, password});
+      if (!body.access_token) throw new CloudError("confirm", "Account created. Confirm the email Supabase sent, then tap Sign in.");
+      storeSession(body);
+      set("idle");
+      return sync();
+    },
+    async signOut(){
+      clearTimeout(timer); timer = null;
+      const s = meta.session; meta.session = null; save(); set("off");
+      if (s) { try { await fetch(base() + "/auth/v1/logout", {method:"POST", headers:{apikey:meta.key, Authorization:"Bearer " + s.access_token}}); } catch (e) {} }
+    }
+  };
+})();
+const PILL = {off:["This phone only","warn"], idle:["Signed in",""], syncing:["Syncing…",""], synced:["Synced",""], offline:["Offline","warn"], error:["Sync error","warn"]};
+function syncLine(){
+  const st = Cloud.status(), info = Cloud.info();
+  if (st.message) return st.message;
+  if (st.code === "synced" && info.lastSync) return "Synced at " + fmtTime(new Date(info.lastSync)) + ".";
+  return (PILL[st.code] || PILL.error)[0] + ".";
+}
+function drawSync(){
+  const p = PILL[Cloud.status().code] || PILL.error, pill = $("#sync");
+  pill.textContent = p[0]; pill.className = "pill " + p[1];
+  if (UI.sheet && UI.sheet.kind === "sync") {
+    if (UI.sheet.signedIn !== Cloud.info().signedIn) openSheet("sync");
+    else { const m = document.getElementById("c-msg"); if (m) m.textContent = Cloud.info().signedIn ? syncLine() : Cloud.status().message; }
+  }
+}
+/* The setup code carries the project address and its public key, so the second phone needs only the email and password. */
+const setupCode = () => { const i = Cloud.info(); return "BP1." + btoa(JSON.stringify({u:i.url, k:i.key})); };
+function readSetupCode(code){
+  try { const o = JSON.parse(atob(String(code).trim().replace(/^BP1\./, ""))); return o && o.u && o.k ? o : null; } catch (e) { return null; }
+}
+function copyText(text, done){
+  const fallback = () => { const box = document.getElementById("c-copybox"); if (box) { box.hidden = false; box.querySelector("textarea").value = text; } };
+  try { navigator.clipboard.writeText(text).then(() => toast(done), fallback); } catch (e) { fallback(); }
+}
+function exportBackup(){
+  const text = JSON.stringify(state), name = "baby-plan-backup-" + ymd(new Date()) + ".json";
+  try {
+    const file = new File([text], name, {type:"application/json"});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { navigator.share({files:[file]}).catch(() => {}); return; }
+  } catch (e) {}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"application/json"})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importBackup(text){
+  let o = null; try { o = JSON.parse(text); } catch (e) {}
+  if (!rec(o) || !["settings","checks","visits","events"].some(k => rec(o[k]))) return toast("That does not look like a baby plan backup.");
+  Store.replace(mergeState(state, o)); Cloud.markDirty();
+  toast("Backup imported and merged with what was here.");
+  closeSheet();
+}
+
+/* ---------- Derived data ---------- */
+const isDone = id => !!S.checks[id];
+const hasBorn = () => isYmd(S.settings.born);
+const jobId = (w, i) => "w" + w + "-" + (i + 1);
+const listId = (list, id) => list + "-" + id;
+const weekDone = w => JOBS[w].filter((_, i) => isDone(jobId(w, i))).length;
+function listProgress(key){
+  const ids = LISTS[key].sections.flatMap(s => s[1].map(it => listId(key, it[0])));
+  return [ids.filter(isDone).length, ids.length];
+}
+function events(){
+  const out = [];
+  for (const id in state.events) { const e = state.events[id]; if (!e.del && e.t && e.at) out.push(Object.assign({}, e, {id, day: ymd(new Date(e.at))})); }
+  return out.sort((a, b) => b.at - a.at);
+}
+function visitDate(v){ return isYmd(v.date) ? parseYmd(v.date) : null; }
+function sortedVisits(){
+  const today = dayNum(new Date());
+  const up = [], past = [];
+  S.visits.forEach(v => { const d = visitDate(v); (d && dayNum(d) < today ? past : up).push(v); });
+  up.sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || (a.time || "").localeCompare(b.time || ""));
+  past.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return {up, past};
+}
+
+/* ---------- Views ---------- */
+function checkRow(id, title, hint){
+  return '<button type="button" class="row" role="checkbox" aria-checked="' + isDone(id) + '" data-act="check" data-id="' + id + '"><span class="box"></span><span class="txt"><b>' + esc(title) + "</b>" + (hint ? "<small>" + esc(hint) + "</small>" : "") + "</span></button>";
+}
+function jobsHtml(w){ return '<div class="rows">' + JOBS[w].map((j, i) => checkRow(jobId(w, i), j[0], j[1])).join("") + "</div>"; }
+function guideHtml(w){
+  const g = GUIDE[w]; if (!g) return "";
+  return '<div class="guide"><div class="size"><span class="chip">About ' + g[0] + '</span><span class="chip">About ' + g[1] + "</span></div>" +
+    '<p style="margin-top:10px"><strong>Baby.</strong> ' + g[2] + "</p><p><strong>Mom.</strong> " + g[3] + "</p>" +
+    (g[4] ? "<p><strong>Visits and tests.</strong> " + g[4] + "</p>" : "") + "</div>";
+}
+const disclaimer = '<p class="note">General information, not medical advice. Sizes are averages. For anything about your own pregnancy, ask your provider.</p>';
+
+function heroHtml(p){
+  const pct = Math.max(0, Math.min(100, p.ga / 280 * 100));
+  let big, sub;
+  if (p.ga < 0) { big = "Not started yet"; sub = "Check the due date in Settings."; }
+  else if (p.left < 0) { big = p.week + " weeks, " + p.day + (p.day === 1 ? " day" : " days"); sub = (-p.left) + (p.left === -1 ? " day" : " days") + " past the due date"; }
+  else { big = p.week + " weeks, " + p.day + (p.day === 1 ? " day" : " days"); sub = trimester(p.week); }
+  const next = p.left > 0 && p.week < 40 ? "<span>Week " + (p.week + 1) + " starts " + fmtShort(weekStart(S.settings.dueDate, p.week + 1)) + "</span>" : "";
+  return '<section class="card hero"><div><div class="big">' + big + '</div><p class="sub">' + sub + "</p></div>" +
+    '<div><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i><b style="left:35%"></b><b style="left:70%"></b></div>' +
+    '<div class="barlabels"><span style="width:35%">1st</span><span style="width:35%">2nd</span><span>3rd trimester</span></div></div>' +
+    '<div class="facts">' + (p.left >= 0 ? "<span>" + p.left + (p.left === 1 ? " day" : " days") + " to go</span>" : "") + "<span>Due " + fmtDate(p.due) + "</span>" + next + "</div></section>";
+}
+function nextVisitCard(){
+  const v = sortedVisits().up[0];
+  if (!v) return '<section class="card"><h2>Next visit</h2><p class="sub">No visit saved yet. Add the next appointment and keep your questions with it.</p><div class="btnrow"><button type="button" class="btn ghost" data-act="visit-new">Add a visit</button></div></section>';
+  const d = visitDate(v), qs = (v.questions || "").split("\n").filter(x => x.trim()).length;
+  return '<section class="card"><h2>Next visit</h2><div class="visit"><div class="when">' + (d ? fmtDate(d) : "Date not set") + (v.time ? " at " + esc(v.time) : "") + "</div><h3>" + esc(v.title || "Visit") + '</h3></div><p class="sub">' + qs + (qs === 1 ? " question" : " questions") + ' saved for it.</p><div class="btnrow"><button type="button" class="btn ghost" data-act="visit-edit" data-id="' + esc(v.id) + '">Open</button><a class="btn ghost" href="#visits">All visits</a></div></section>';
+}
+function listsCard(){
+  const b = listProgress("bag"), s = listProgress("safety");
+  return '<section class="card"><h2>Lists</h2><div><a class="linkrow" href="#lists" data-act="list" data-list="bag"><b>Hospital bag</b><span>' + b[0] + " of " + b[1] + '</span></a><a class="linkrow" href="#lists" data-act="list" data-list="safety"><b>Safety</b><span>' + s[0] + " of " + s[1] + "</span></a></div></section>";
+}
+function setupCard(){
+  return '<section class="card"><h2>Set your due date</h2><p class="sub">Everything in the plan is timed from it: the current week, the weekly jobs and the guide.</p><div class="btnrow"><button type="button" class="btn" data-act="settings">Set the due date</button></div></section>';
+}
+
+function viewToday(){
+  if (hasBorn()) return babyHero() + trackerHtml() + listsCard() + nextVisitCard();
+  if (!isYmd(S.settings.dueDate)) return setupCard();
+  const p = preg(S.settings.dueDate);
+  const w = Math.max(FIRST_WEEK, Math.min(LAST_WEEK, p.week));
+  let label = "This week's jobs", when = "Week " + w;
+  if (p.week < FIRST_WEEK) { label = "Coming up"; when = "Week " + w + " starts " + fmtShort(weekStart(S.settings.dueDate, w)); }
+  if (p.week > LAST_WEEK) { label = "Still waiting"; when = "The week 40 list still applies"; }
+  const gw = GUIDE[p.week] ? p.week : w;
+  let h = heroHtml(p);
+  h += '<section class="card"><p class="eyebrow">' + label + "</p><h2>" + when + "</h2>" + jobsHtml(w) + '<div class="btnrow" style="align-items:center;justify-content:space-between"><span class="count">' + weekDone(w) + ' of 5 done</span><a class="btn ghost" href="#weeks">See all weeks</a></div></section>';
+  h += '<section class="card"><p class="eyebrow">Week ' + gw + "</p><h2>What is happening</h2>" + guideHtml(gw) + disclaimer + "</section>";
+  h += nextVisitCard() + listsCard();
+  if (p.week >= 36) h += '<section class="card"><h2>Has the baby arrived?</h2><p class="sub">Switch the app to the feed, sleep and diaper tracker.</p><div class="btnrow"><button type="button" class="btn" data-act="born">Baby\'s here</button></div></section>';
+  return h;
+}
+
+function viewWeeks(){
+  if (!isYmd(S.settings.dueDate)) return setupCard();
+  const p = preg(S.settings.dueDate), cur = Math.max(FIRST_WEEK, Math.min(LAST_WEEK, p.week));
+  if (!UI.open.size) UI.open.add(cur);
+  let h = "", tri = "";
+  for (let w = FIRST_WEEK; w <= LAST_WEEK; w++) {
+    const t = trimester(w);
+    if (t !== tri) { tri = t; h += '<h2 class="tri">' + t + "</h2>"; }
+    const a = weekStart(S.settings.dueDate, w), b = new Date(a); b.setDate(b.getDate() + 6);
+    const done = weekDone(w), now = w === cur && !hasBorn();
+    h += '<details class="week' + (now ? " now" : "") + '" data-week="' + w + '"' + (UI.open.has(w) ? " open" : "") + '><summary><span class="w">Week ' + w + '</span><span class="d">' + fmtShort(a) + " to " + fmtShort(b) + "</span>" + (now ? '<span class="chip now">' + (p.week < FIRST_WEEK ? "Next" : "Now") + "</span>" : "") + '<span class="count">' + done + '/5</span></summary><div class="in">' + guideHtml(w) + jobsHtml(w) + "</div></details>";
+  }
+  return h + disclaimer;
+}
+
+function viewLists(){
+  const L = LISTS[UI.list], pr = listProgress(UI.list);
+  let h = '<div class="seg" role="group" aria-label="Choose a list"><button type="button" data-act="list" data-list="bag" aria-pressed="' + (UI.list === "bag") + '">Hospital bag</button><button type="button" data-act="list" data-list="safety" aria-pressed="' + (UI.list === "safety") + '">Safety</button></div>';
+  h += '<p class="count" style="margin:0 2px">' + pr[0] + " of " + pr[1] + " done</p>";
+  L.sections.forEach(sec => {
+    h += '<section class="card"><h2>' + sec[0] + "</h2>";
+    if (sec[0] === "Warning signs") {
+      h += '<h3>For mom, during pregnancy and for a year after</h3><p class="sub">Get medical care right away for any of these, and say that she is pregnant or was pregnant in the last year. Call 911 in an emergency.</p><ul class="signs">' + MOM_SIGNS.map(x => "<li>" + x + "</li>").join("") + '</ul><p class="note">This list comes from the CDC Hear Her campaign. It does not cover every symptom. <a href="https://www.cdc.gov/hearher/maternal-warning-signs/">Open the CDC page</a></p>' +
+        '<h3>For the baby</h3><p class="sub">Ask your pediatrician for their own list. Common reasons to call right away: a fever of 100.4°F (38°C) or higher in a baby under 3 months, trouble breathing, a baby who is hard to wake or will not feed, far fewer wet diapers than usual, or skin or eyes turning more yellow.</p>';
+    }
+    h += '<div class="rows">' + sec[1].map(it => checkRow(listId(UI.list, it[0]), it[1])).join("") + "</div></section>";
+  });
+  if (UI.list === "safety") h += '<p class="note">Safe sleep items follow American Academy of Pediatrics guidance. Your pediatrician has the final word for your baby.</p>';
+  return h;
+}
+
+function visitCard(v){
+  const d = visitDate(v), qs = (v.questions || "").split("\n").map(x => x.trim()).filter(Boolean);
+  return '<section class="card visit"><div class="when">' + (d ? fmtDate(d) : "Date not set") + (v.time ? " at " + esc(v.time) : "") + "</div><h3>" + esc(v.title || "Visit") + "</h3>" +
+    (v.where ? '<p class="sub">' + esc(v.where) + "</p>" : "") +
+    (qs.length ? "<div><b>Questions</b><ul>" + qs.map(q => "<li>" + esc(q) + "</li>").join("") + "</ul></div>" : "") +
+    (v.notes ? "<div><b>Notes and results</b><pre>" + esc(v.notes) + "</pre></div>" : "") +
+    '<div class="btnrow"><button type="button" class="btn ghost" data-act="visit-edit" data-id="' + esc(v.id) + '">Edit</button></div></section>';
+}
+function viewVisits(){
+  const {up, past} = sortedVisits();
+  let h = '<div class="btnrow"><button type="button" class="btn" data-act="visit-new">Add a visit</button></div>';
+  if (!up.length && !past.length) h += '<section class="card"><h2>No visits yet</h2><p class="sub">Add each appointment with its date. Type questions before the visit, then the answers and results after it, so both of you have the same record.</p></section>';
+  if (up.length) h += '<h2 class="tri">Coming up</h2>' + up.map(visitCard).join("");
+  if (past.length) h += '<h2 class="tri">Past visits</h2>' + past.map(visitCard).join("");
+  return h;
+}
+
+function babyHero(){
+  const born = parseYmd(S.settings.born), days = dayNum(new Date()) - dayNum(born), name = S.settings.babyName || "Baby";
+  const age = days < 0 ? "arrives soon" : days === 0 ? "was born today" : days < 14 ? "is " + days + (days === 1 ? " day" : " days") + " old" : days < 84 ? "is " + Math.floor(days / 7) + " weeks old" : "is " + Math.floor(days / 30.44) + " months old";
+  return '<section class="card hero"><div><div class="big">' + esc(name) + " " + age + '</div><p class="sub">Born ' + fmtDate(born) + "</p></div></section>";
+}
+const FEED = {left:"Breast, left", right:"Breast, right", bottle:"Bottle"}, DIAPER = {wet:"Wet", dirty:"Dirty", both:"Wet and dirty"};
+function evLabel(e){
+  if (e.t === "feed") return (FEED[e.k] || "Feed") + (e.oz ? ", " + e.oz + " oz" : "") + (e.min ? ", " + e.min + " min" : "");
+  if (e.t === "diaper") return "Diaper: " + (DIAPER[e.k] || "changed");
+  if (e.t === "sleep") return e.end ? "Slept " + ago(e.end - e.at) : "Asleep now";
+  return "Entry";
+}
+function trackerHtml(){
+  const ev = events(), now = Date.now(), today = ymd(new Date());
+  const lastFeed = ev.find(e => e.t === "feed"), lastDiaper = ev.find(e => e.t === "diaper"), lastSleep = ev.find(e => e.t === "sleep");
+  const asleep = lastSleep && !lastSleep.end;
+  const td = ev.filter(e => e.day === today);
+  const sleepMs = td.filter(e => e.t === "sleep").reduce((n, e) => n + ((e.end || now) - e.at), 0);
+  let h = '<section class="card"><h2>Tracker</h2><div class="tiles">' +
+    '<div class="tile"><span>Last feed</span><b>' + (lastFeed ? ago(now - lastFeed.at) + " ago" : "None yet") + "</b><small>" + (lastFeed ? esc(FEED[lastFeed.k] || "") : "") + "</small></div>" +
+    '<div class="tile"><span>Last diaper</span><b>' + (lastDiaper ? ago(now - lastDiaper.at) + " ago" : "None yet") + "</b><small>" + (lastDiaper ? esc(DIAPER[lastDiaper.k] || "") : "") + "</small></div>" +
+    '<div class="tile"><span>Sleep</span><b>' + (asleep ? "Asleep " + ago(now - lastSleep.at) : lastSleep ? "Awake " + ago(now - lastSleep.end) : "None yet") + "</b><small>" + ago(sleepMs) + " today</small></div></div>" +
+    '<div class="acts"><button type="button" class="btn" data-act="feed">Feed</button><button type="button" class="btn" data-act="sleep">' + (asleep ? "Wake up" : "Sleep") + '</button><button type="button" class="btn" data-act="diaper">Diaper</button></div>' +
+    '<p class="count" style="margin:0">Today: ' + plural(td.filter(e => e.t === "feed").length, "feed") + ", " + plural(td.filter(e => e.t === "diaper").length, "diaper") + "</p></section>";
+  h += '<section class="card"><h2>Log</h2>';
+  if (!ev.length) h += '<p class="sub">Nothing logged yet. With sync on, entries from both phones appear here.</p>';
+  else {
+    h += '<div class="log">'; let day = "";
+    const yest = ymd(new Date(now - 864e5));
+    ev.slice(0, 150).forEach(e => {
+      if (e.day !== day) { day = e.day; h += '<div class="day">' + (day === today ? "Today" : day === yest ? "Yesterday" : fmtDate(parseYmd(day), {weekday:"long", month:"short", day:"numeric"})) + "</div>"; }
+      const key = e.id, sure = UI.armed === key;
+      h += '<div class="ev"><time>' + fmtTime(new Date(e.at)) + "</time><div>" + esc(evLabel(e)) + '</div><button type="button" class="' + (sure ? "sure" : "") + '" data-act="ev-remove" data-key="' + esc(key) + '">' + (sure ? "Tap again to remove" : "Remove") + "</button></div>";
+    });
+    h += '</div><p class="note">The log keeps the last 60 days.</p>';
+  }
+  return h + "</section>";
+}
+function viewBaby(){
+  if (hasBorn()) return babyHero() + trackerHtml();
+  return '<section class="card"><h2>Your baby is not here yet</h2><p class="sub">After the birth, this tab becomes a shared log of feeds, sleep and diapers. Either of you can add an entry and both phones show it.</p><div class="btnrow"><button type="button" class="btn" data-act="born">Baby\'s here</button></div></section>' +
+    '<section class="card"><h2>What you will be able to log</h2><div><div class="linkrow"><b>Feeds</b><span>Left, right or bottle</span></div><div class="linkrow"><b>Sleep</b><span>Start and stop</span></div><div class="linkrow"><b>Diapers</b><span>Wet, dirty or both</span></div></div></section>';
+}
+
+function render(){
+  document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.tab === UI.tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  const view = $("#view");
+  if (!S.loaded) return;
+  const top = view.scrollTop;
+  view.innerHTML = ({today:viewToday, weeks:viewWeeks, lists:viewLists, visits:viewVisits, baby:viewBaby}[UI.tab] || viewToday)();
+  view.scrollTop = top;
+}
+
+/* ---------- Sheets (forms) ---------- */
+const field = (id, label, type, val, extra) => '<label class="f" for="' + id + '">' + label + '<input id="' + id + '" type="' + type + '" value="' + esc(val || "") + '" ' + (extra || "") + "></label>";
+const area = (id, label, val, ph) => '<label class="f" for="' + id + '">' + label + '<textarea id="' + id + '" placeholder="' + esc(ph || "") + '">' + esc(val || "") + "</textarea></label>";
+const choice = (name, opts, sel) => '<div class="choice">' + Object.keys(opts).map(k => '<label><input type="radio" name="' + name + '" id="' + name + "-" + k + '" value="' + k + '"' + (k === sel ? " checked" : "") + "><span>" + opts[k] + "</span></label>").join("") + "</div>";
+const nowLocal = () => { const d = new Date(); return ymd(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const buttons = (save, del) => '<div class="btnrow"><button type="submit" class="btn">' + save + '</button><button type="button" class="btn ghost" data-act="close">Cancel</button>' + (del ? '<button type="button" class="btn danger" data-act="sheet-delete">Delete</button>' : "") + "</div>";
+
+function openSheet(kind, id, vals){
+  const v = vals || {}; let h = "";
+  if (kind === "settings") {
+    h = "<h2>Settings</h2>" + field("s-due","Due date","date", v["s-due"] ?? S.settings.dueDate) + field("s-name","Baby's name (optional)","text", v["s-name"] ?? S.settings.babyName, 'maxlength="40" autocomplete="off"') +
+      field("s-born","Birth date (leave empty until the baby arrives)","date", v["s-born"] ?? S.settings.born) +
+      buttons("Save") + '<h3>Backup</h3><p class="note">A backup is a file with everything saved in this app. Importing one merges it with what is already here.</p><div class="btnrow"><button type="button" class="btn ghost" data-act="export">Export backup</button><button type="button" class="btn ghost" data-act="import-open">Import backup</button><button type="button" class="btn ghost" data-act="sync">Sync between phones</button></div>';
+  } else if (kind === "born") {
+    h = "<h2>Baby's here</h2><p class=\"sub\">Congratulations. This switches the Today and Baby tabs to the tracker. You can undo it in Settings.</p>" + field("b-date","Birth date","date", v["b-date"] ?? ymd(new Date())) + field("b-name","Baby's name (optional)","text", v["b-name"] ?? S.settings.babyName, 'maxlength="40" autocomplete="off"') + buttons("Start the tracker");
+  } else if (kind === "visit") {
+    const x = S.visits.find(q => q.id === id) || {};
+    h = "<h2>" + (id ? "Edit visit" : "Add a visit") + "</h2>" + '<div class="two">' + field("v-date","Date","date", v["v-date"] ?? x.date) + field("v-time","Time","time", v["v-time"] ?? x.time) + "</div>" +
+      field("v-title","What it is","text", v["v-title"] ?? x.title, 'placeholder="Prenatal visit" maxlength="80"') + field("v-where","Where or with whom","text", v["v-where"] ?? x.where, 'maxlength="120"') +
+      area("v-questions","Questions to ask", v["v-questions"] ?? x.questions, "One question per line") + '<div id="v-suggest" class="suggest"></div>' + area("v-notes","Notes and results", v["v-notes"] ?? x.notes, "What was said, measurements, next steps") + buttons("Save", !!id);
+  } else if (kind === "feed") {
+    h = "<h2>Log a feed</h2>" + choice("f-kind", {left:"Left", right:"Right", bottle:"Bottle"}, v["f-kind"] || "left") + '<div class="two">' + field("f-min","Minutes (optional)","number", v["f-min"], 'min="0" max="240" inputmode="numeric"') + field("f-oz","Ounces (bottle)","number", v["f-oz"], 'min="0" max="20" step="0.5" inputmode="decimal"') + "</div>" + field("f-at","When","datetime-local", v["f-at"] ?? nowLocal()) + buttons("Save feed");
+  } else if (kind === "diaper") {
+    h = "<h2>Log a diaper</h2>" + choice("d-kind", {wet:"Wet", dirty:"Dirty", both:"Both"}, v["d-kind"] || "wet") + field("d-at","When","datetime-local", v["d-at"] ?? nowLocal()) + buttons("Save diaper");
+  }
+  else if (kind === "import") {
+    h = "<h2>Import a backup</h2>" + '<label class="f" for="i-file">Choose the backup file<input id="i-file" type="file" accept=".json,application/json"></label>' + area("i-text","Or paste the backup text", "", "") + buttons("Import");
+  } else if (kind === "sync") {
+    const info = Cloud.info();
+    if (info.signedIn) {
+      h = "<h2>Sync between phones</h2>" + '<p class="sub">Signed in as ' + esc(info.email || "") + '. Sign in with this same account on the other phone to share the plan.</p><p class="msg" id="c-msg">' + esc(syncLine()) + "</p>" +
+        '<div class="btnrow"><button type="button" class="btn" data-act="c-now">Sync now</button><button type="button" class="btn ghost" data-act="c-copy">Copy setup code</button><button type="button" class="btn ghost" data-act="close">Close</button></div>' +
+        '<div id="c-copybox" hidden><label class="f" for="c-codeout">Setup code: select and copy it<textarea id="c-codeout" readonly></textarea></label></div>' +
+        '<p class="note">The setup code holds the project address and its public key. On the other phone, paste it under "Have a setup code?", then enter the same email and password.</p>' +
+        '<div class="btnrow"><button type="button" class="btn danger" data-act="c-out">Sign out</button></div>';
+    } else {
+      let url = v["c-url"] ?? info.url, key = v["c-key"] ?? info.key;
+      if (!url && !key) { try { const o = JSON.parse(localStorage.getItem("investcalc-cloud-v1") || "{}"); url = o.url || ""; key = o.key || ""; } catch (e) {} }
+      h = "<h2>Sync between phones</h2>" + '<p class="sub">Sign in with the same account on both phones to share ticks, visits and the baby log. Until then, everything stays on this phone.</p><p class="msg" id="c-msg">' + esc(Cloud.status().message) + "</p>" +
+        '<details class="fold"><summary>Have a setup code from the other phone?</summary>' + field("c-code","Setup code","text","", 'autocomplete="off" autocapitalize="off"') + '<div class="btnrow"><button type="button" class="btn ghost" data-act="c-code">Use this code</button></div></details>' +
+        field("c-url","Project URL","url", url, 'placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off"') + field("c-key","Public key (anon or publishable)","text", key, 'autocomplete="off" autocapitalize="off"') +
+        field("c-email","Email","email", v["c-email"], 'autocomplete="username" autocapitalize="off"') + field("c-pass","Password","password","", 'autocomplete="current-password"') +
+        '<div class="btnrow"><button type="submit" class="btn">Sign in</button><button type="button" class="btn ghost" data-act="c-signup">Create account</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div>' +
+        '<details class="fold"><summary>First time: set up the database</summary><ol><li>In supabase.com, open your project (the one Investor Management uses works) and go to SQL Editor.</li><li>Paste the script below and run it. It adds one table that only signed-in users can read, each their own row.</li><li>In Project Settings, API, copy the Project URL and the public key (anon or publishable) into the fields above. Never use the service_role or secret key.</li><li>Enter an email and a password you will both use, and tap Create account once. If sign-ups are turned off in the project, add the user under Authentication, Users instead.</li><li>On the other phone, tap Sign in with the same email and password.</li></ol><pre class="sql" id="c-sql"></pre><div class="btnrow"><button type="button" class="btn ghost" data-act="sql-copy">Copy the script</button></div><div id="c-copybox" hidden><label class="f" for="c-codeout">Select and copy<textarea id="c-codeout" readonly></textarea></label></div></details>';
+    }
+  }
+  UI.sheet = {kind, id: id || null, signedIn: Cloud.info().signedIn};
+  $("#sheetform").innerHTML = h; $("#sheet").hidden = false;
+  if (kind === "visit") renderSuggest();
+  const sql = document.getElementById("c-sql"); if (sql) sql.textContent = SETUP_SQL;
+  const first = $("#sheetform input:not([type=radio]), #sheetform textarea"); if (first && !vals && (kind === "visit" || kind === "born" || kind === "settings")) first.focus();
+}
+/* Suggested questions inside the visit form. They follow the date field; tapping one adds it to the questions box. */
+function questionLines(){ const e = document.getElementById("v-questions"); return e ? e.value.split("\n").map(x => x.trim()).filter(Boolean) : []; }
+function renderSuggest(){
+  const box = document.getElementById("v-suggest"); if (!box) return;
+  const q = questionsFor(val("v-date"));
+  if (!q) { box.innerHTML = '<p class="note">' + (isYmd(S.settings.dueDate) ? "Pick the date above to see suggested questions for that week of the pregnancy." : "Set the due date in Settings to get suggested questions for each visit.") + "</p>"; return; }
+  const have = questionLines(), left = q.list.filter(x => !have.includes(x)).length;
+  box.innerHTML = "<h3>" + q.title + "</h3>" + (q.when ? '<p class="note">' + q.when + " Tap a question to add it.</p>" : '<p class="note">Tap a question to add it.</p>') +
+    '<div class="qs">' + q.list.map((x, i) => { const on = have.includes(x); return '<button type="button" class="q" data-act="q-add" data-i="' + i + '" aria-pressed="' + on + '"' + (on ? " disabled" : "") + "><span>" + (on ? "Added" : "Add") + "</span>" + esc(x) + "</button>"; }).join("") + "</div>" +
+    (left > 1 ? '<div class="btnrow"><button type="button" class="btn ghost" data-act="q-all">Add all ' + left + "</button></div>" : "");
+}
+/* Update the Add and Added labels in place, so a tap that follows typing is never lost to a redraw. */
+function markSuggest(){
+  const q = questionsFor(val("v-date")); if (!q) return;
+  const have = questionLines();
+  document.querySelectorAll("#v-suggest .q").forEach(b => {
+    const on = have.includes(q.list[+b.dataset.i]);
+    b.disabled = on; b.setAttribute("aria-pressed", on); b.firstChild.textContent = on ? "Added" : "Add";
+  });
+}
+function addQuestions(items){
+  const e = document.getElementById("v-questions"); if (!e) return;
+  const have = questionLines(), add = items.filter(x => !have.includes(x));
+  if (add.length) e.value = have.concat(add).join("\n");
+  renderSuggest();
+}
+function closeSheet(){ UI.sheet = null; $("#sheet").hidden = true; $("#sheetform").innerHTML = ""; }
+const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ""; };
+const picked = name => { const e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ""; };
+function submitSheet(){
+  const k = UI.sheet && UI.sheet.kind;
+  if (k === "settings") {
+    const due = val("s-due"); if (!isYmd(due)) return toast("Enter the due date.");
+    const born = val("s-born");
+    Store.saveSettings({dueDate:due, babyName:val("s-name") || null, born:isYmd(born) ? born : null});
+  } else if (k === "born") {
+    const d = val("b-date"); if (!isYmd(d)) return toast("Enter the birth date.");
+    Store.saveSettings({born:d, babyName:val("b-name") || S.settings.babyName || null});
+    location.hash = "baby";
+  } else if (k === "visit") {
+    if (!val("v-date") && !val("v-title")) return toast("Add a date or a name for the visit.");
+    Store.saveVisit({id:UI.sheet.id, date:val("v-date"), time:val("v-time"), title:val("v-title") || "Prenatal visit", where:val("v-where"), questions:val("v-questions"), notes:val("v-notes")});
+  } else if (k === "feed" || k === "diaper") {
+    const at = new Date(val(k === "feed" ? "f-at" : "d-at") || Date.now()).getTime();
+    if (!at || at > Date.now() + 60000) return toast("Pick a time that is not in the future.");
+    const ev = k === "feed" ? {t:"feed", at, k:picked("f-kind") || "left"} : {t:"diaper", at, k:picked("d-kind") || "wet"};
+    if (k === "feed") { const m = parseFloat(val("f-min")), oz = parseFloat(val("f-oz")); if (m > 0) ev.min = Math.round(m); if (oz > 0) ev.oz = oz; }
+    Store.setEvent(rid(), ev);
+  } else if (k === "sync") { return signIn(false); }
+  else if (k === "import") {
+    const f = document.getElementById("i-file"), file = f && f.files && f.files[0];
+    if (file) { file.text().then(importBackup, () => toast("That file could not be read.")); return; }
+    if (!val("i-text")) return toast("Choose a file or paste the backup text.");
+    return importBackup(val("i-text"));
+  }
+  closeSheet();
+}
+
+function signIn(create){
+  const m = document.getElementById("c-msg"), pass = document.getElementById("c-pass");
+  if (m) m.textContent = create ? "Creating the account…" : "Signing in…";
+  Cloud.signIn(val("c-url"), val("c-key"), val("c-email"), pass ? pass.value : "", create).catch(e => {
+    const box = document.getElementById("c-msg"); if (box) box.textContent = (e && e.message) || "Could not sign in.";
+  });
+}
+
+/* ---------- Events ---------- */
+function act(el){
+  const a = el.dataset.act;
+  if (a === "check") Store.setCheck(el.dataset.id, el.getAttribute("aria-checked") !== "true");
+  else if (a === "list") { UI.list = el.dataset.list; if (UI.tab === "lists") render(); }
+  else if (a === "settings") openSheet("settings");
+  else if (a === "born") openSheet("born");
+  else if (a === "visit-new") openSheet("visit");
+  else if (a === "visit-edit") openSheet("visit", el.dataset.id);
+  else if (a === "feed") openSheet("feed");
+  else if (a === "diaper") openSheet("diaper");
+  else if (a === "sleep") {
+    const s = events().find(e => e.t === "sleep");
+    if (s && !s.end) Store.setEvent(s.id, {end:Date.now()});
+    else Store.setEvent(rid(), {t:"sleep", at:Date.now()});
+  }
+  else if (a === "ev-remove") {
+    const key = el.dataset.key;
+    if (UI.armed === key) { UI.armed = null; Store.setEvent(key, null); }
+    else { UI.armed = key; render(); setTimeout(() => { if (UI.armed === key) { UI.armed = null; render(); } }, 4000); }
+  }
+  else if (a === "q-add" || a === "q-all") {
+    const q = questionsFor(val("v-date")); if (!q) return;
+    addQuestions(a === "q-all" ? q.list : [q.list[+el.dataset.i]]);
+  }
+  else if (a === "sync") openSheet("sync");
+  else if (a === "c-signup") signIn(true);
+  else if (a === "c-now") Cloud.sync();
+  else if (a === "c-out") Cloud.signOut();
+  else if (a === "c-copy") copyText(setupCode(), "Setup code copied.");
+  else if (a === "sql-copy") copyText(SETUP_SQL, "Script copied.");
+  else if (a === "c-code") {
+    const o = readSetupCode(val("c-code"));
+    if (!o) return toast("That setup code is not valid.");
+    document.getElementById("c-url").value = o.u; document.getElementById("c-key").value = o.k;
+    toast("Project details filled in. Now enter the email and password.");
+  }
+  else if (a === "export") exportBackup();
+  else if (a === "import-open") openSheet("import");
+  else if (a === "close") closeSheet();
+  else if (a === "sheet-delete") {
+    if (el.dataset.sure) { const id = UI.sheet.id; closeSheet(); Store.deleteVisit(id); }
+    else { el.dataset.sure = "1"; el.textContent = "Tap again to delete"; }
+  }
+}
+document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (el) act(el); });
+$("#gear").addEventListener("click", () => openSheet("settings"));
+$("#sheetform").addEventListener("submit", e => { e.preventDefault(); submitSheet(); });
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+$("#sheetform").addEventListener("change", e => { if (e.target.id === "v-date") renderSuggest(); });
+$("#sheetform").addEventListener("input", e => { if (e.target.id === "v-date") renderSuggest(); else if (e.target.id === "v-questions") markSuggest(); });
+$("#view").addEventListener("toggle", e => {
+  const d = e.target; if (!d.dataset || !d.dataset.week) return;
+  const w = +d.dataset.week; if (d.open) UI.open.add(w); else UI.open.delete(w);
+}, true);
+function route(){
+  const t = location.hash.slice(1);
+  UI.tab = TABS.includes(t) ? t : "today";
+  render(); $("#view").scrollTop = 0;
+}
+addEventListener("hashchange", route);
+setInterval(() => { if (hasBorn() && !UI.sheet && (UI.tab === "today" || UI.tab === "baby")) render(); }, 60000);
+
+/* ---------- Start ---------- */
+Store.load();
+route();
+drawSync();
+Cloud.sync();
+/* Pick up the other phone's changes: when the app comes back to the front, when the network returns, and every 20 seconds while open. */
+document.addEventListener("visibilitychange", () => { if (!document.hidden) Cloud.sync(); });
+addEventListener("online", () => Cloud.sync());
+setInterval(() => { if (!document.hidden && !UI.sheet) Cloud.sync(); }, 20000);
+if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

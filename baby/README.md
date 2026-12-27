@@ -1,0 +1,73 @@
+# Our baby plan
+
+A phone-sized web app for two parents to prepare for a baby together. No
+dependencies and no build step: one HTML file, a manifest, a service worker and
+icons. It lives in this folder and is served by GitHub Pages at
+`https://<your-user>.github.io/app/baby/`, next to Investor Management, which it
+does not touch.
+
+## What it does
+
+- **Today**: the current week of pregnancy, days to go, this week's five jobs,
+  a short guide for the week, the next visit and list progress.
+- **Weeks**: five practical jobs a week for weeks 11 to 40, each with the guide
+  for that week.
+- **Lists**: hospital bag and safety checklists (car seat, safe sleep, home,
+  warning signs).
+- **Visits**: each appointment with its date, questions and results. When you
+  pick the date, the app suggests questions that fit the week you will be in
+  on that day.
+- **Baby**: after you tap "Baby's here", a log of feeds, sleep and diapers.
+- **Settings**: due date, baby's name, birth date, backup export and import.
+
+The guide and the suggested questions are general information, not medical
+advice. Your provider's instructions come first.
+
+## Where the data lives
+
+Everything is saved on the phone (localStorage) and the app opens offline after
+the first visit. Nothing personal is in this repository: the code is public,
+your entries are not.
+
+With sync turned on, the whole plan is also kept as one row in your own
+Supabase project, readable only after signing in.
+
+## Sync between two phones (Supabase, free plan)
+
+Tap the pill at the top ("This phone only") to open the sync screen.
+
+1. In your Supabase project (the one Investor Management uses works), open
+   **SQL Editor**, paste the script shown under **First time: set up the
+   database** (also in `index.html`, `SETUP_SQL`) and run it. It creates the
+   table `babyplan_state` with row-level security: each user reads and writes
+   only their own row.
+2. In **Project Settings → API**, copy the **Project URL** and the public key
+   (**anon** / **publishable**) into the app. Never use the `service_role` or
+   `secret` key.
+3. Enter an email and a password that both of you will use, and tap **Create
+   account** once. If new sign-ups are turned off in the project, add the user
+   under **Authentication → Users** instead, then tap **Sign in**.
+4. On the second phone: on the first phone tap **Copy setup code** and send it
+   over, paste it under **Have a setup code from the other phone?**, then sign
+   in with the same email and password.
+
+Both phones use one shared account, so use an account made for this app, not
+the one that holds your Investor Management data.
+
+Unlike Investor Management, this app never asks you to choose between the
+phone and the cloud. Every record carries the time it was last changed, and a
+sync keeps the newest version of each record, so ticks, visits and log entries
+made on two phones at the same time are all kept. The app syncs after each
+change, when it comes back to the front, when the network returns, and every
+20 seconds while open. The baby log keeps the last 60 days.
+
+## Install on an iPhone
+
+Open the address in Safari, tap **Share**, then **Add to Home Screen**. The app
+then opens full screen with its own icon. An app added to the Home Screen keeps
+its own data, separate from Safari, so sign in to sync there too.
+
+## Updating
+
+Edit `index.html`. If you add files, list them in `ASSETS` in `sw.js` and raise
+the cache name (`babyplan-v1`).
