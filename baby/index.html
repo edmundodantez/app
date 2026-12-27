@@ -82,8 +82,22 @@ button.pill{border:0;cursor:pointer}
 .size{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:var(--soft);color:var(--accent);font-weight:700;font-size:13px;padding:4px 10px;border-radius:8px}
 .chip.now{background:var(--sun-soft);color:var(--sun)}
+.guide{display:flex;flex-direction:column;gap:10px}
+.pic{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border-radius:14px;padding:10px 14px}
+.pic svg{width:100%;height:auto;max-height:170px;display:block}
+.cap{text-align:center;font-weight:700;font-family:var(--display);font-size:17px}
+.facts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.facts2 div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.facts2 dt{font-size:12px;font-weight:700;color:var(--muted)}
+.facts2 dd{margin:0;font-weight:700;font-size:15px}
+.dev,.tip{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.dev span,.tip span{font-size:12px;font-weight:700;color:var(--muted)}
+.dev b,.tip b{font:700 20px/1.15 var(--display)}
+.dev .next{color:var(--accent);font-weight:600;font-size:15px}
+.tip{background:var(--sun-soft);border-color:transparent}
+.tip span{color:var(--sun)}
 .guide p{margin:0}
-.guide p + p{margin-top:8px}
+
 .guide strong{font-weight:700}
 .note{font-size:13px;color:var(--muted);margin:0}
 .linkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
@@ -437,6 +451,182 @@ function questionsFor(dateStr){
   return set ? {title:"Suggested questions for week " + p.week + " (" + set[2] + ")", when:"You will be " + p.week + " weeks, " + plural(p.day, "day") + " on that day.", list:set[3]} : null;
 }
 
+/* ---------- Week pictures and highlights ---------- */
+/* Average size by week: [length in cm, weight in grams, picture key, name]. Crown to rump until week 19, head to heel from week 20. */
+const SIZE = {
+10:[3.1,4,"strawberry","a strawberry"],11:[4.1,7,"fig","a fig"],12:[5.4,14,"lime","a lime"],13:[7.4,23,"lemon","a lemon"],14:[8.7,43,"peach","a peach"],
+15:[10.1,70,"apple","an apple"],16:[11.6,100,"avocado","an avocado"],17:[13,140,"pear","a pear"],18:[14.2,190,"pepper","a bell pepper"],19:[15.3,240,"mango","a mango"],
+20:[25.6,300,"banana","a banana"],21:[26.7,360,"carrot","a large carrot"],22:[27.8,430,"papaya","a papaya"],23:[28.9,501,"grapefruit","a large grapefruit"],24:[30,600,"corn","an ear of corn"],
+25:[34.6,660,"cauliflower","a cauliflower"],26:[35.6,760,"zucchini","a zucchini"],27:[36.6,875,"lettuce","a head of lettuce"],28:[37.6,1005,"eggplant","an eggplant"],29:[38.6,1153,"acorn","an acorn squash"],
+30:[39.9,1319,"cabbage","a cabbage"],31:[41.1,1502,"coconut","a coconut"],32:[42.4,1702,"butternut","a butternut squash"],33:[43.7,1918,"pineapple","a pineapple"],34:[45,2146,"cantaloupe","a cantaloupe"],
+35:[46.2,2383,"honeydew","a honeydew melon"],36:[47.4,2622,"romaine","a head of romaine"],37:[48.6,2859,"spaghetti","a spaghetti squash"],38:[49.8,3083,"leek","a leek, in length"],39:[50.7,3288,"watermelon","a small watermelon"],40:[51.2,3462,"pumpkin","a small pumpkin"]
+};
+/* What is developing: [title, what is happening now, what comes later]. {w26} becomes "week 26 (starts Apr 11)". */
+const DEV = {
+10:[["Fingers and toes","The webbing between the fingers and toes is disappearing.","Tiny nails begin to grow around {w12}."],["Heartbeat","The heart is fully formed and beats about twice as fast as an adult's.","Many clinics can pick it up with a handheld Doppler from around {w12}."]],
+11:[["Eyelids","The eyelids have formed and are sealed shut to protect the developing eyes.","They usually begin to open between {w26} and week 28."],["Voice box","The voice box and vocal cords are starting to form.","The first cry comes at birth."]],
+12:[["Reflexes","The fingers open and close, and the mouth makes sucking movements.","The hands can usually grip by {w16}."],["Kidneys","The kidneys begin making urine, which becomes part of the amniotic fluid.",""]],
+13:[["Fingerprints","The ridges that become fingerprints are forming on the fingertips.",""],["Bones","Bone is starting to replace cartilage in the arms and legs.","The bones keep hardening until after birth."]],
+14:[["Facial muscles","The baby can squint, frown and grimace.",""],["Lanugo","Fine, soft hair called lanugo starts to cover the body.","Most of it is shed by {w36}."]],
+15:[["Light","The eyes are still sealed, but the baby can sense bright light.","The eyelids usually begin to open between {w26} and week 28."],["Taste","Taste buds are forming on the tongue.",""]],
+16:[["Movement","The arms and legs move with more purpose, and the hands can grip.","Many women feel the first movements by {w20}."],["Posture","The neck and back muscles are stronger, so the head is held more upright.",""]],
+17:[["Fat","Fat is starting to form under the skin. Later it helps the baby stay warm.",""],["Ears","The small bones of the ear are in place.","Reactions to sound are usually seen from about {w25}."]],
+18:[["Nerves","A protective coating called myelin starts to form around the nerves.","It keeps developing through the first years of life."],["Ears","The ears have reached their final position on the head.",""]],
+19:[["Vernix","A waxy coating called vernix protects the skin from the amniotic fluid.","Most of it is gone by birth."],["Senses","The brain areas for smell, taste, hearing, sight and touch are developing fast.",""]],
+20:[["Swallowing","The baby swallows amniotic fluid, which gives the digestive system practice.",""],["Sleep","Periods of sleep and activity are becoming regular.","The pattern is often noticeable from about {w28}."]],
+21:[["Kicks","Movements are stronger and may be felt as clear kicks.","A partner can often feel them from the outside by {w26}."],["Bone marrow","The bone marrow starts making blood cells.",""]],
+22:[["Features","The lips, eyelids and eyebrows are more defined.",""],["Grip","The grip is strong enough to hold the umbilical cord.",""]],
+23:[["Hearing","The baby can hear muffled sounds, such as a heartbeat and voices.","Loud sounds may cause a startle from around {w25}."],["Lungs","Blood vessels are developing in the lungs.","The lungs begin making surfactant around {w24}."]],
+24:[["Lungs","The lungs begin producing surfactant, which helps the air sacs stay open after birth.","The lungs keep maturing until about {w37}."],["Balance","The inner ear is developed, so the baby may sense which way is up.",""]],
+25:[["Skin","Fat is filling out the body and the skin is becoming smoother.",""],["Hair","Hair on the head may be growing, with its own color and texture.",""]],
+26:[["Eyes","The eyelids are beginning to part, and the baby may turn toward a bright light.",""],["Breathing practice","The baby makes breathing movements, moving amniotic fluid in and out of the lungs.",""]],
+27:[["Hiccups","Hiccups are common and feel like small rhythmic taps.",""],["Brain","Brain activity is increasing, and the surface of the brain is developing its folds.",""]],
+28:[["Eyes","The eyes can open and close, and eyelashes have grown.",""],["Dreaming","Sleep now includes rapid eye movement, the stage linked to dreaming.",""]],
+29:[["Growth","The baby gains weight quickly from here to birth.","The weight roughly triples between now and {w40}."],["Bones","The bones are hardening and take in a lot of calcium.",""]],
+30:[["Vision","The pupils can react to light.",""],["Lanugo","The fine body hair starts to disappear.","Most of it is gone by {w36}."]],
+31:[["Senses","All five senses are working.",""],["Head turns","The baby can turn the head from side to side.",""]],
+32:[["Position","Many babies turn head down around now.","Providers usually check the position around {w36}."],["Nails","The toenails and fingernails have grown in.",""]],
+33:[["Skull","The skull bones stay soft and can overlap slightly, which helps during birth.",""],["Immunity","Antibodies are passing from mom to the baby and give protection in the first months.",""]],
+34:[["Lungs","The lungs are nearly mature.",""],["Warmth","Fat under the skin will help the baby keep warm after birth.",""]],
+35:[["Space","There is less room, so movement feels more like rolls and stretches.","The pattern of movement should stay regular until birth."],["Kidneys and liver","The kidneys are fully developed and the liver can process some waste.",""]],
+36:[["Dropping","The baby may settle lower into the pelvis.",""],["Skin","Most of the lanugo and vernix has been shed.",""]],
+37:[["Practice","The baby practices breathing, sucking and swallowing together.","Full term begins at {w39}."],["Grip","The grasp is firm.",""]],
+38:[["Ready","The organs are ready for life outside.",""],["Brain","The brain and nervous system keep developing, and continue for years after birth.",""]],
+39:[["Full term","The pregnancy is full term from this week.",""],["Fat","The baby keeps adding fat to help control body temperature.",""]],
+40:[["Due week","Only a small share of babies are born on the due date itself.",""],["Hair and nails","Hair and nails keep growing and may be long at birth.",""]]
+};
+/* One practical thing the partner can do each week: [title, text]. */
+const TIPS = {
+10:["Snacks within reach","If nausea is around, keep plain snacks and cold drinks nearby, and take over the cooking when smells are a problem."],
+11:["Go to the visit","Go to the next prenatal visit if you can. Take notes in the Visits tab so you both remember what was said."],
+12:["Daily vitamin","Help make the prenatal vitamin a routine: the same time each day, next to something she already does."],
+13:["Share the news together","Plan with her who hears the news and when. Let her set the pace."],
+14:["Move together","Take a walk together most days. Ask her provider what exercise suits her right now."],
+15:["Water","Keep a full water bottle where she sits, in the car and by the bed."],
+16:["Iron and protein","When you shop or cook, include iron and protein: beans, lentils, eggs, lean meat and leafy greens."],
+17:["Sleep setup","Add pillows for side sleeping. One between the knees and one behind the back often helps."],
+18:["Be at the ultrasound","Clear your calendar for the anatomy ultrasound and bring the question list from the Visits tab."],
+19:["Take over a chore","Pick one tiring chore, such as laundry or floors, and make it yours for the rest of the pregnancy."],
+20:["Talk to the baby","The baby is beginning to hear. Talk or read aloud near the bump so your voice becomes familiar."],
+21:["Feet up","Swelling is common by evening. Offer a footrest, a foot rub and comfortable shoes."],
+22:["Fiber and fluids","Constipation is common. Keep fruit, vegetables, whole grains and water on hand."],
+23:["Learn the warning signs","Read the Warning signs section in Lists, so you know when to call without looking it up."],
+24:["Glucose test day","The glucose screening takes an hour or more. Offer to drive, and bring a snack for afterwards."],
+25:["Build things","Assemble the crib and the furniture, so she does not have to lift or bend."],
+26:["Fish twice a week","The FDA advises 2 to 3 servings a week of lower-mercury fish in pregnancy, such as salmon, sardines or cod. Check its list of fish to avoid."],
+27:["Vaccines for you","Ask which vaccines the people around the baby should have, such as whooping cough and flu, and book yours."],
+28:["Know the kicks","Learn the baby's usual pattern of movement with her. If it changes, she should call her provider."],
+29:["Calcium","Include calcium when you cook: milk, yogurt, cheese, fortified alternatives and leafy greens."],
+30:["Heavy lifting","Take over lifting, carrying groceries and anything that needs a ladder."],
+31:["Aches","Back and hip aches are common. A warm shower or a gentle back rub can help."],
+32:["Know the route","Drive to the hospital once, so you know the parking and the night entrance."],
+33:["Pack your own bag","Pack your part of the hospital bag: clothes, chargers and snacks."],
+34:["Car seat","Install the car seat and have the installation checked."],
+35:["Phone on","Keep your phone charged and loud, and tell work you may leave at short notice."],
+36:["Night plan","Agree how you will split the nights in the first weeks, then review it after a few days."],
+37:["Handle the messages","Be the contact for family and friends so she can rest. Send the updates yourself."],
+38:["Easy food","Fill the fridge with things she can eat quickly, and keep snacks in the bag."],
+39:["Stay close","Keep plans near home, the car fueled and the bag by the door."],
+40:["Waiting","Waiting past the due date is hard. Plan small outings, and answer the 'any news?' messages for her."]
+};
+
+/* An original drawing of the baby, curled in profile. The head is large early on and the limbs fill out week by week. */
+function babySvg(w){
+  const t = Math.max(0, Math.min(1, (w - 10) / 30)), r = 27 - 8 * t, lw = 6 + 6 * t, cx = 50, cy = 37 + 2 * t;
+  const skin = "#EFB6A2", shade = "#DC937F", line = "#A9685A";
+  const st = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  return '<svg viewBox="0 0 120 120" role="img" aria-label="Drawing of the baby at week ' + w + '">' +
+    '<path d="M80 80 C 96 78 100 98 114 100" ' + st + ' stroke="#E9C9BD" stroke-width="4"/>' +
+    '<path d="M60 94 Q 82 106 92 90" ' + st + ' stroke="' + shade + '" stroke-width="' + lw + '"/>' +
+    '<path d="M44 52 C 30 70 34 104 60 106 C 84 108 92 86 84 70 C 78 58 62 48 44 52 Z" fill="' + skin + '"/>' +
+    '<path d="M58 99 Q 78 104 89 89 Q 93 101 81 109" ' + st + ' stroke="' + skin + '" stroke-width="' + lw + '"/>' +
+    '<path d="M58 99 Q 78 104 89 89" ' + st + ' stroke="' + shade + '" stroke-width="1.2" opacity=".55"/>' +
+    '<ellipse cx="78" cy="110" rx="' + (lw * 0.75) + '" ry="' + (lw * 0.5) + '" fill="' + skin + '"/>' +
+    '<path d="M64 66 Q 74 80 82 74 Q 88 70 88 62" ' + st + ' stroke="' + shade + '" stroke-width="' + (lw * 0.85) + '"/>' +
+    '<circle cx="88" cy="61" r="' + (lw * 0.55) + '" fill="' + shade + '"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + skin + '"/>' +
+    '<circle cx="' + (cx + r - 1.5) + '" cy="' + (cy + 5) + '" r="3" fill="' + skin + '"/>' +
+    '<ellipse cx="' + (cx - 3) + '" cy="' + (cy + 4) + '" rx="3.2" ry="4.6" fill="' + shade + '" opacity=".7"/>' +
+    '<path d="M' + (cx + r * 0.42) + ' ' + (cy + 1) + ' q 4 3 8 0" ' + st + ' stroke="' + line + '" stroke-width="1.6"/>' +
+    '<path d="M' + (cx + r * 0.62) + ' ' + (cy + r * 0.52) + ' q 3 1.500 5 -0.500" ' + st + ' stroke="' + line + '" stroke-width="1.3"/>' +
+    "</svg>";
+}
+/* Simple original drawings of the fruit and vegetables used for the size comparison: [shape, main color, light color, extras]. */
+const FRUIT = {
+strawberry:["cone","#D9443F","#EE6E63","cap seeds"],fig:["pear","#7A4A8C","#A06BB3","stem"],lime:["round","#7DB548","#A8D46D",""],lemon:["lemon","#F2D03B","#F8E57A",""],
+peach:["round","#F5A873","#FAC8A2","leaf cleft"],apple:["round","#D94B45","#EE7A6E","stem leaf"],avocado:["pear","#4F7A3A","#7BA356",""],pear:["pear","#C9D05A","#E2E78F","stem"],
+pepper:["block","#D8473F","#EE786C","gstem"],mango:["tilt","#F2A63B","#F8CB74",""],banana:["banana","#F3D54A","#F9E98B",""],carrot:["carrot","#EE8A35","#F6AE63",""],
+papaya:["tall","#EFA04A","#F6C47F",""],grapefruit:["round","#F39A6B","#F9C3A0","big"],corn:["corn","#F2CF4A","#F8E389",""],cauliflower:["cloud","#EFE8D3","#FFFDF4","leaves"],
+zucchini:["long","#4E8A45","#7DB56D","gstem"],lettuce:["cloud","#8CC45A","#B7E08A",""],eggplant:["pear","#5B3A7A","#8460A6","cap"],acorn:["round","#3F6B3A","#5F8F55","ribs stem"],
+cabbage:["round","#B9D99A","#D9EDC4","ribs big"],coconut:["round","#8A5A3C","#A9795A","big eyes"],butternut:["pear","#E9BE7A","#F4DAAB","stem"],pineapple:["pine","#E5B13A","#F3D174",""],
+cantaloupe:["round","#E3C28B","#F0DBB4","ribs big"],honeydew:["round","#D4E3A0","#E9F2CB","big"],romaine:["leafy","#6FAE4E","#A2D47E",""],spaghetti:["wide","#F1D873","#F8E9A6","stem"],
+leek:["leek","#EEF3DF","#5E9A48",""],watermelon:["wide","#3E8B47","#2C6B36","stripes"],pumpkin:["pumpkin","#EE8A2E","#F7B166",""]
+};
+function fruitSvg(key){
+  const f = FRUIT[key]; if (!f) return "";
+  const [shape, c, c2, extra] = f, has = k => (" " + extra + " ").includes(" " + k + " ");
+  const green = "#5E9A48", brown = "#7A5438", dark = "rgba(0,0,0,.16)";
+  let b = "";
+  const shine = (x, y, rx, ry, rot) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + c2 + '" opacity=".75"' + (rot ? ' transform="rotate(' + rot + " " + x + " " + y + ')"' : "") + "/>";
+  if (shape === "round") {
+    const r = has("big") ? 42 : 36;
+    b = '<circle cx="60" cy="66" r="' + r + '" fill="' + c + '"/>' + shine(46, 52, r * 0.3, r * 0.2, -35);
+    if (has("ribs")) b += '<path d="M60 ' + (66 - r) + ' V ' + (66 + r) + " M60 " + (66 - r) + " C 36 44 36 88 60 " + (66 + r) + " M60 " + (66 - r) + " C 84 44 84 88 60 " + (66 + r) + '" fill="none" stroke="' + dark + '" stroke-width="2"/>';
+    if (has("cleft")) b += '<path d="M60 31 C 52 50 54 84 62 101" fill="none" stroke="' + dark + '" stroke-width="2.5"/>';
+    if (has("eyes")) b += '<circle cx="54" cy="40" r="3" fill="' + dark + '"/><circle cx="66" cy="40" r="3" fill="' + dark + '"/><circle cx="60" cy="49" r="3" fill="' + dark + '"/>';
+  } else if (shape === "pear") {
+    b = '<path d="M60 22 C 72 22 74 44 82 58 C 96 82 84 108 60 108 C 36 108 24 82 38 58 C 46 44 48 22 60 22 Z" fill="' + c + '"/>' + shine(46, 76, 9, 15, 20);
+    if (has("cap")) b += '<path d="M46 30 C 52 16 68 16 74 30 C 68 36 52 36 46 30 Z" fill="' + green + '"/><rect x="57" y="8" width="6" height="14" rx="3" fill="' + green + '"/>';
+  } else if (shape === "lemon") {
+    b = '<path d="M14 62 C 24 40 44 30 62 30 C 82 30 98 44 108 62 C 98 82 82 94 62 94 C 44 94 24 84 14 62 Z" fill="' + c + '"/>' + shine(48, 50, 16, 7, -12);
+  } else if (shape === "cone") {
+    b = '<path d="M60 108 C 30 84 26 52 38 40 C 50 30 70 30 82 40 C 94 52 90 84 60 108 Z" fill="' + c + '"/>' + shine(46, 54, 6, 10, 20);
+    if (has("seeds")) for (const [x, y] of [[50,50],[66,48],[58,62],[44,66],[72,64],[52,78],[66,78],[60,92]]) b += '<ellipse cx="' + x + '" cy="' + y + '" rx="1.6" ry="2.4" fill="#F8E3A0"/>';
+    if (has("cap")) b += '<path d="M60 38 L 40 30 L 52 26 L 50 16 L 60 24 L 70 16 L 68 26 L 80 30 Z" fill="' + green + '"/>';
+  } else if (shape === "block") {
+    b = '<path d="M30 46 C 30 32 46 30 52 36 C 56 30 64 30 68 36 C 74 30 90 32 90 46 C 94 70 88 104 72 104 C 66 108 54 108 48 104 C 32 104 26 70 30 46 Z" fill="' + c + '"/>' + shine(42, 58, 6, 14, 8) + '<path d="M52 36 C 50 60 50 84 48 104 M68 36 C 70 60 70 84 72 104" fill="none" stroke="' + dark + '" stroke-width="2"/>';
+  } else if (shape === "tilt" || shape === "tall" || shape === "wide") {
+    const rx = shape === "wide" ? 48 : 30, ry = shape === "wide" ? 34 : shape === "tall" ? 46 : 40, rot = shape === "tilt" ? -30 : 0;
+    b = '<g transform="rotate(' + rot + ' 60 64)"><ellipse cx="60" cy="64" rx="' + rx + '" ry="' + ry + '" fill="' + c + '"/>' + shine(60 - rx * 0.4, 64 - ry * 0.4, rx * 0.3, ry * 0.2, -30);
+    if (has("stripes")) for (const x of [-30, -15, 0, 15, 30]) b += '<path d="M' + (60 + x) + " " + (64 - ry + Math.abs(x) * 0.35) + " Q " + (60 + x * 1.25) + " 64 " + (60 + x) + " " + (64 + ry - Math.abs(x) * 0.35) + '" fill="none" stroke="' + c2 + '" stroke-width="5" stroke-linecap="round"/>';
+    b += "</g>";
+  } else if (shape === "banana") {
+    b = '<path d="M22 44 C 30 84 70 100 102 78 C 104 74 102 70 98 72 C 72 82 46 72 32 40 C 28 36 22 38 22 44 Z" fill="' + c + '"/><path d="M26 46 C 36 78 68 92 98 76" fill="none" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/><rect x="18" y="32" width="9" height="12" rx="3" fill="' + brown + '" transform="rotate(-20 22 38)"/>';
+  } else if (shape === "carrot") {
+    b = '<path d="M38 34 C 50 26 66 30 70 42 C 80 70 92 96 100 110 C 80 100 52 80 36 54 C 32 46 32 38 38 34 Z" fill="' + c + '"/>' + shine(52, 50, 5, 12, -40) + '<path d="M44 34 C 34 22 24 20 16 22 M46 32 C 42 18 36 10 28 8 M50 32 C 52 20 50 12 46 6" fill="none" stroke="' + green + '" stroke-width="5" stroke-linecap="round"/>';
+  } else if (shape === "corn") {
+    b = '<g transform="rotate(-35 60 64)"><ellipse cx="60" cy="56" rx="19" ry="44" fill="' + c + '"/><path d="M52 16 V 96 M60 12 V 100 M68 16 V 96 M42 40 H 78 M41 52 H 79 M41 64 H 79 M43 76 H 77" fill="none" stroke="' + c2 + '" stroke-width="2"/><path d="M40 70 C 38 100 52 112 60 112 C 68 112 82 100 80 70 C 74 88 66 94 60 94 C 54 94 46 88 40 70 Z" fill="' + green + '"/></g>';
+  } else if (shape === "cloud") {
+    if (has("leaves")) b += '<path d="M20 80 C 22 104 44 110 60 110 C 76 110 98 104 100 80 C 86 92 74 94 60 94 C 46 94 34 92 20 80 Z" fill="' + green + '"/>';
+    for (const [x, y, r] of [[40,66,20],[60,54,24],[80,66,20],[50,80,20],[70,80,20]]) b += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
+    for (const [x, y, r] of [[52,48,9],[74,60,7],[40,62,7],[60,76,8]]) b += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c2 + '" opacity=".8"/>';
+  } else if (shape === "long") {
+    b = '<g transform="rotate(-35 60 64)"><rect x="46" y="14" width="28" height="98" rx="14" fill="' + c + '"/>' + shine(54, 56, 4, 30, 0) + "</g>";
+  } else if (shape === "leafy") {
+    b = '<g transform="rotate(-20 60 64)"><path d="M60 112 C 44 96 28 60 40 22 C 46 30 50 30 54 16 C 58 28 62 28 66 16 C 70 30 74 30 80 22 C 92 60 76 96 60 112 Z" fill="' + c + '"/><path d="M60 110 V 24 M60 90 L 44 60 M60 90 L 76 60 M60 66 L 48 40 M60 66 L 72 40" fill="none" stroke="' + c2 + '" stroke-width="3" stroke-linecap="round"/></g>';
+  } else if (shape === "leek") {
+    b = '<g transform="rotate(-35 60 64)"><rect x="50" y="52" width="20" height="58" rx="9" fill="' + c + '"/><path d="M50 60 C 44 40 40 22 34 10 C 48 18 54 30 58 48 C 58 30 60 14 60 6 C 64 16 64 32 62 48 C 66 30 72 18 86 10 C 80 22 76 40 70 60 Z" fill="' + c2 + '"/></g>';
+  } else if (shape === "pine") {
+    b = '<path d="M60 44 L 50 22 L 56 30 L 54 8 L 60 26 L 66 8 L 64 30 L 70 22 Z M60 44 L 40 26 L 50 40 Z M60 44 L 80 26 L 70 40 Z" fill="' + green + '"/><ellipse cx="60" cy="76" rx="27" ry="34" fill="' + c + '"/><path d="M38 60 L 80 96 M34 76 L 68 106 M46 48 L 86 82 M82 60 L 40 96 M86 76 L 52 106 M74 48 L 34 82" fill="none" stroke="' + dark + '" stroke-width="2"/>';
+  } else if (shape === "pumpkin") {
+    b = '<ellipse cx="38" cy="70" rx="24" ry="32" fill="' + c + '"/><ellipse cx="82" cy="70" rx="24" ry="32" fill="' + c + '"/><ellipse cx="60" cy="70" rx="26" ry="35" fill="' + c2 + '"/><path d="M48 38 C 42 60 42 84 48 102 M72 38 C 78 60 78 84 72 102" fill="none" stroke="' + dark + '" stroke-width="2"/><path d="M56 38 C 56 28 60 22 68 20 L 70 26 C 66 28 64 32 64 38 Z" fill="' + green + '"/>';
+  }
+  if (has("stem")) b += '<rect x="57" y="' + (shape === "pear" ? 10 : shape === "wide" ? 24 : 20) + '" width="6" height="14" rx="3" fill="' + brown + '"/>';
+  if (has("gstem")) b += shape === "block" ? '<path d="M56 34 C 54 22 58 16 66 14 L 68 20 C 64 22 63 28 64 34 Z" fill="' + green + '"/>' : "";
+  if (has("leaf")) b += '<path d="M62 30 C 70 14 86 14 92 18 C 88 30 76 36 62 30 Z" fill="' + green + '"/>';
+  return '<svg viewBox="0 0 120 120" role="img" aria-label="Drawing of ' + key + '">' + b + "</svg>";
+}
+function fmtSize(w){
+  const z = SIZE[w], cm = z[0], g = z[1], oz = g / 28.35;
+  const metric = g < 1000 ? g + " g" : (g / 1000).toFixed(2).replace(/0$/, "") + " kg";
+  const imp = oz < 1 ? oz.toFixed(2) + " oz" : oz < 16 ? oz.toFixed(1) + " oz" : (g / 453.6).toFixed(1) + " lb";
+  return {len: cm + " cm · " + (cm / 2.54).toFixed(1) + " in", wt: metric + " · " + imp, how: w < 20 ? "crown to rump" : "head to heel"};
+}
+/* Turn {w26} into "week 26 (starts Apr 11)", using the due date when it is set. */
+function withDates(text){
+  return text.replace(/\{w(\d+)\}/g, (m, n) => "week " + n + (isYmd(S.settings.dueDate) ? " (starts " + fmtShort(weekStart(S.settings.dueDate, +n)) + ")" : ""));
+}
+
 /* ---------- State ---------- */
 /* What the views read. It is rebuilt from `state` by derive(). */
 const S = {loaded:false, settings:{}, checks:{}, visits:[]};
@@ -705,11 +895,22 @@ function checkRow(id, title, hint){
 function jobsHtml(w){ return '<div class="rows">' + JOBS[w].map((j, i) => checkRow(jobId(w, i), j[0], j[1])).join("") + "</div>"; }
 function guideHtml(w){
   const g = GUIDE[w]; if (!g) return "";
-  return '<div class="guide"><div class="size"><span class="chip">About ' + g[0] + '</span><span class="chip">About ' + g[1] + "</span></div>" +
-    '<p style="margin-top:10px"><strong>Baby.</strong> ' + g[2] + "</p><p><strong>Mom.</strong> " + g[3] + "</p>" +
-    (g[4] ? "<p><strong>Visits and tests.</strong> " + g[4] + "</p>" : "") + "</div>";
+  const z = SIZE[w], tip = TIPS[w];
+  let h = '<div class="guide">';
+  if (z) {
+    const f = fmtSize(w);
+    h += '<div class="pic">' + babySvg(w) + fruitSvg(z[2]) + '</div><p class="cap">About the size of ' + z[3] + '</p>' +
+      '<dl class="facts2"><div><dt>Length (' + f.how + ")</dt><dd>" + f.len + "</dd></div><div><dt>Weight</dt><dd>" + f.wt + "</dd></div></dl>";
+  }
+  (DEV[w] || []).forEach(d => {
+    h += '<div class="dev"><span>Developing this week</span><b>' + d[0] + "</b><p>" + d[1] + "</p>" + (d[2] ? '<p class="next">' + withDates(d[2]) + "</p>" : "") + "</div>";
+  });
+  if (!DEV[w]) h += "<p><strong>Baby.</strong> " + g[2] + "</p>";
+  h += "<p><strong>Mom.</strong> " + g[3] + "</p>" + (g[4] ? "<p><strong>Visits and tests.</strong> " + g[4] + "</p>" : "");
+  if (tip) h += '<div class="tip"><span>How a partner can help</span><b>' + tip[0] + "</b><p>" + tip[1] + "</p></div>";
+  return h + "</div>";
 }
-const disclaimer = '<p class="note">General information, not medical advice. Sizes are averages. For anything about your own pregnancy, ask your provider.</p>';
+const disclaimer = '<p class="note">General information, not medical advice. Sizes are averages and the pictures are illustrations, not exact. For anything about your own pregnancy, ask your provider.</p>';
 
 function heroHtml(p){
   const pct = Math.max(0, Math.min(100, p.ga / 280 * 100));
@@ -748,7 +949,7 @@ function viewToday(){
   const gw = GUIDE[p.week] ? p.week : w;
   let h = heroHtml(p);
   h += '<section class="card"><p class="eyebrow">' + label + "</p><h2>" + when + "</h2>" + jobsHtml(w) + '<div class="btnrow" style="align-items:center;justify-content:space-between"><span class="count">' + weekDone(w) + ' of 5 done</span><a class="btn ghost" href="#weeks">See all weeks</a></div></section>';
-  h += '<section class="card"><p class="eyebrow">Week ' + gw + "</p><h2>What is happening</h2>" + guideHtml(gw) + disclaimer + "</section>";
+  h += '<section class="card"><p class="eyebrow">Week ' + gw + "</p><h2>Your baby this week</h2>" + guideHtml(gw) + disclaimer + "</section>";
   h += nextVisitCard() + listsCard();
   if (p.week >= 36) h += '<section class="card"><h2>Has the baby arrived?</h2><p class="sub">Switch the app to the feed, sleep and diaper tracker.</p><div class="btnrow"><button type="button" class="btn" data-act="born">Baby\'s here</button></div></section>';
   return h;
