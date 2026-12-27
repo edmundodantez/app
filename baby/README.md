@@ -16,17 +16,28 @@ does not touch.
   The drawings are original SVG illustrations generated in `index.html`
   (`babySvg`, `fruitSvg`); there are no image files.
 - **Weeks**: five practical jobs a week for weeks 11 to 40, each with the guide
-  for that week.
-- **Lists**: hospital bag and safety checklists (car seat, safe sleep, home,
-  warning signs).
-- **Visits**: each appointment with its date, questions and results. When you
-  pick the date, the app suggests questions that fit the week you will be in
-  on that day.
-- **Baby**: after you tap "Baby's here", a log of feeds, sleep and diapers.
-- **Settings**: due date, baby's name, birth date, backup export and import.
+  for that week. You can add your own jobs to any week.
+- **Key dates** (on Today): the usual windows for screenings, the anatomy
+  ultrasound, the glucose test, Tdap and the group B strep test, plus term
+  dates, all worked out from the due date.
+- **Lists**: hospital bag, safety (car seat, safe sleep, home, warning signs),
+  money and paperwork with deadlines, and a shared shortlist of baby names
+  where each of you marks favourites. You can add your own items to any list.
+- **Visits**: each appointment with its date, questions and results. Picking
+  the date suggests questions for that week of the pregnancy. A visit can be
+  shared as text in English or Portuguese and added to the phone's calendar
+  (`.ics` file).
+- **Baby**, before the birth: from week 28, a kick counter (time to 10
+  movements) and a contraction timer.
+- **Baby**, after you tap "Baby's here": a log of feeds, sleep and diapers, a
+  growth log, the well-child checkup dates for the first year, and a short
+  guide for each of the first 12 weeks and months 4 to 6.
+- **Settings**: due date, baby's name, birth date, your name on this phone
+  (shown next to what you tick or log), backup export and import.
 
-The guide and the suggested questions are general information, not medical
-advice. Your provider's instructions come first.
+The guide, the key dates, the checkup dates and the suggested questions are
+general information, not medical advice. The paperwork list is not legal, tax
+or insurance advice. Your provider's and your plan's instructions come first.
 
 ## Where the data lives
 
@@ -62,9 +73,12 @@ the one that holds your Investor Management data.
 Unlike Investor Management, this app never asks you to choose between the
 phone and the cloud. Every record carries the time it was last changed, and a
 sync keeps the newest version of each record, so ticks, visits and log entries
-made on two phones at the same time are all kept. The app syncs after each
+made on two phones at the same time are all kept. The name set under "Your
+name on this phone" stays on that phone; it is only attached to the records
+that phone creates. The app syncs after each
 change, when it comes back to the front, when the network returns, and every
-20 seconds while open. The baby log keeps the last 60 days.
+20 seconds while open. The baby log keeps the last 60 days, kick sessions 120
+days and contractions 14 days.
 
 ## Install on an iPhone
 
