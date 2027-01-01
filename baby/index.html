@@ -200,7 +200,31 @@ details.week .in{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px
 .nm:first-child{border-top:0}
 .nm b{font:700 19px var(--display);flex:1;min-width:110px;overflow-wrap:anywhere}
 .nm .who{font-size:13px;color:var(--muted);flex-basis:100%}
-.seg button{padding:8px 4px;font-size:14px}
+.seg{overflow-x:auto;scrollbar-width:none;flex:none}
+.chips{flex:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{padding:8px 10px;font-size:14px;flex:1 0 auto}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chipbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 4px;font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.chipbtn small{font-weight:600;font-size:11px;color:var(--muted)}
+.chipbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chipbtn[aria-pressed="true"] small{color:inherit;opacity:.85}
+.shop{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.shop:first-child{border-top:0;padding-top:2px}
+.sname{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.sname b{font-weight:600}
+.sname small{color:var(--muted);font-size:14px}
+.sline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:3px}
+.step button{width:40px;height:36px;border:0;border-radius:9px;background:var(--surface);font-size:22px;font-weight:700;line-height:1;cursor:pointer;color:var(--accent)}
+.step span{min-width:74px;text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.step span b{color:var(--ink);font-size:17px}
+.shop .left{font-weight:700;font-size:14px;color:var(--sun);background:var(--sun-soft);padding:4px 10px;border-radius:8px;white-space:nowrap}
+.shop.done .left{color:var(--accent);background:var(--soft)}
+.shop.done .sname b{color:var(--muted)}
+.shop.skip{opacity:.55}
+.shop.skip .left{color:var(--muted);background:none}
+.shop.skip .sname b{text-decoration:line-through}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;max-width:88%;z-index:6;text-align:center}
 #toast[hidden]{display:none}
 </style>
@@ -744,10 +768,192 @@ const PT_Q = {};
 QUESTIONS.forEach((q, i) => q[3].forEach((en, j) => { if (QUESTIONS_PT[i] && QUESTIONS_PT[i][j]) PT_Q[en] = QUESTIONS_PT[i][j]; }));
 AFTER_BIRTH.forEach((en, j) => { PT_Q[en] = AFTER_BIRTH_PT[j]; });
 
+/* ---------- Shopping list: what to buy from birth to 12 months ----------
+   Written for a baby born in July in a warm climate: hot at birth, mild in the cooler months, hot again near the first birthday.
+   Each stage: {title, from (months old), note, groups: [[group name, [[id, name, how many, note], ...]], ...]}.
+   Append new items; do not change ids, because the counts people save are keyed by id. */
+const SHOP = [
+{title:"Birth to 3 months", short:"0 to 3 mo", from:0, note:"A July baby starts in the hottest months, mostly indoors in air conditioning. Buy light cotton and only a few things in newborn size. Aim to have this stage ready by about week 36.", groups:[
+ ["Sleep",[
+  ["a-crib","Crib or bassinet",1,"A firm, flat sleep surface that meets current safety standards. No inclined sleepers."],
+  ["a-matt","Mattress for it, if not included",1,"Firm, and it must fit with no gaps."],
+  ["a-cover","Waterproof mattress covers",2,""],
+  ["a-sheet","Fitted sheets",3,"Nothing else goes in the crib: no bumpers, pillows or blankets."],
+  ["a-swad","Swaddles, light cotton or muslin",3,"Stop swaddling as soon as the baby tries to roll. Never weighted."],
+  ["a-sack","Light sleep sacks (wearable blankets)",2,"Summer weight. Not weighted."],
+  ["a-mon","Baby monitor",1,""],
+  ["a-noise","White noise machine",1,"Optional."],
+  ["a-nlight","Dim night light",1,""],
+  ["a-paci","Pacifiers, newborn size",4,""]]],
+ ["Clothes",[
+  ["a-nb-body","Newborn-size short-sleeve bodysuits",4,"Newborn size fits to about 8 lb. Many babies outgrow it within weeks."],
+  ["a-nb-sleep","Newborn-size zip sleepers",3,""],
+  ["a-03-body","0–3 month short-sleeve bodysuits",8,"The main summer outfit."],
+  ["a-03-sleep","0–3 month light footed sleepers",5,"For air-conditioned rooms and nights."],
+  ["a-03-pants","0–3 month light pants or leggings",4,""],
+  ["a-cardi","Light cardigan or zip hoodie",2,"For air conditioning."],
+  ["a-socks","Pairs of socks",6,""],
+  ["a-sunhat","Sun hat with a brim",1,"Babies under 6 months stay out of direct sun: shade, a hat and light clothing instead of sunscreen."],
+  ["a-home","Going-home outfit",1,"Pack it in two sizes."],
+  ["a-deterg","Fragrance-free laundry detergent",1,""]]],
+ ["Diapering",[
+  ["a-d-nb","Boxes of newborn diapers",2,"8 to 12 changes a day at first. One box may be enough for a bigger baby."],
+  ["a-d-1","Boxes of size 1 diapers",3,"Sizes go by weight, so buy as you go."],
+  ["a-wipes","Packs of fragrance-free wipes",8,""],
+  ["a-cream","Diaper rash cream",2,""],
+  ["a-pad","Changing pad",1,""],
+  ["a-padc","Changing pad covers",2,""],
+  ["a-pail","Diaper pail or lidded bin",1,""],
+  ["a-bag","Diaper bag",1,""],
+  ["a-mat","Portable changing mat",1,""]]],
+ ["Feeding",[
+  ["a-burp","Burp cloths",8,""],
+  ["a-bibs","Bibs",6,""],
+  ["a-pillow","Nursing pillow",1,"For feeding while awake. Never for sleep."],
+  ["a-pump","Breast pump",1,"If breastfeeding. Many insurance plans cover one, so ask before you buy."],
+  ["a-bags","Box of milk storage bags",1,"If pumping."],
+  ["a-bot4","4 oz bottles with slow-flow nipples",4,"Useful even when breastfeeding, for pumped milk."],
+  ["a-brush","Bottle brush and drying rack",1,""],
+  ["a-formula","Small can of infant formula",1,"Only if you plan to use it. Ask the pediatrician which kind."]]],
+ ["Bath and care",[
+  ["a-tub","Infant bathtub",1,""],
+  ["a-towel","Hooded towels",2,""],
+  ["a-wash","Washcloths",6,""],
+  ["a-soap","Fragrance-free baby wash",1,""],
+  ["a-nail","Baby nail clippers or file",1,""],
+  ["a-brushc","Soft hairbrush",1,""]]],
+ ["Health and safety",[
+  ["a-therm","Digital rectal thermometer",1,"The most accurate kind for young babies."],
+  ["a-nose","Nasal aspirator",1,""],
+  ["a-saline","Saline drops",1,""],
+  ["a-kit","Baby first aid kit",1,"Ask the pediatrician before giving any medicine."],
+  ["a-seat","Infant car seat",1,"Buy new, or used only if you know its full history. Check the expiration date."],
+  ["a-base","Extra car seat base for a second car",1,"Optional."]]],
+ ["On the go",[
+  ["a-stroll","Stroller that fits the car seat",1,""],
+  ["a-carrier","Baby carrier or wrap",1,"Check the minimum weight. Choose a breathable fabric for summer."],
+  ["a-fan","Clip-on stroller fan",1,"For July heat. Keep it out of the baby's reach."],
+  ["a-net","Insect net for the stroller",1,"Insect repellent is not used on babies under 2 months."],
+  ["a-shade","Sun shades for the car windows",2,""],
+  ["a-rain","Stroller rain cover",1,"Optional, for summer storms."]]],
+ ["Play",[
+  ["a-gym","Play mat or activity gym",1,"For tummy time from the first weeks."],
+  ["a-books","High-contrast cards or cloth books",2,""],
+  ["a-bounce","Bouncer seat",1,"For awake time with the straps fastened. Not for sleep."]]],
+ ["For mom after the birth",[
+  ["a-m-pads","Packs of maternity pads",2,""],
+  ["a-m-bra","Nursing bras",3,"If breastfeeding."],
+  ["a-m-npads","Box of nursing pads",1,"If breastfeeding."],
+  ["a-m-cream","Nipple cream",1,"If breastfeeding."],
+  ["a-m-pj","Loose pajamas or a robe",2,""],
+  ["a-m-bottle","Large water bottle",1,""]]]
+]},
+{title:"3 to 6 months", short:"3 to 6 mo", from:3, note:"October to January. Days stay mild in a warm climate, but mornings and air conditioning call for long sleeves and a light layer.", groups:[
+ ["Clothes",[
+  ["b-body-s","3–6 month short-sleeve bodysuits",5,""],
+  ["b-body-l","3–6 month long-sleeve bodysuits",5,""],
+  ["b-pants","3–6 month pants",5,""],
+  ["b-sleep","3–6 month footed sleepers",5,""],
+  ["b-jacket","Light jacket or hoodie",2,""],
+  ["b-hat","Soft hat for cool mornings",1,"For outdoors only. No hat for sleep."],
+  ["b-socks","Pairs of socks",6,""]]],
+ ["Sleep",[
+  ["b-sack","Sleep sacks with the arms free",2,"The swaddle ends once rolling starts. Not weighted."],
+  ["b-crib","Full-size crib and mattress",1,"If you started with a bassinet. Most are outgrown by 4 to 6 months, or when the baby rolls or pushes up."],
+  ["b-sheet","Crib sheets",2,""]]],
+ ["Diapering",[
+  ["b-d-2","Boxes of size 2 diapers",4,"About 8 a day. Move up a size when leaks start."],
+  ["b-wipes","Packs of wipes",8,""]]],
+ ["Feeding",[
+  ["b-bot8","8 oz bottles with medium-flow nipples",4,"If bottle feeding."],
+  ["b-bibs","Drool bibs",6,"Teething drool starts around now."]]],
+ ["Play and teething",[
+  ["b-teeth","Solid teething rings",3,"No teething gels or necklaces."],
+  ["b-rattle","Rattles and toys to grasp",3,""],
+  ["b-mirror","Tummy-time mirror",1,""],
+  ["b-books","Board or cloth books",4,""],
+  ["b-center","Stationary activity center",1,"From about 4 to 6 months, once the head is steady. Not a walker on wheels."]]],
+ ["On the go and health",[
+  ["b-blank","Light stroller blankets",2,"For outings only, never in the crib."],
+  ["b-humid","Cool-mist humidifier",1,"Optional, for the cold season."]]]
+]},
+{title:"6 to 9 months", short:"6 to 9 mo", from:6, note:"January to April. The coolest stretch of the year, then warming up. The baby starts solid foods and starts to move.", groups:[
+ ["Clothes",[
+  ["c-body-l","6–9 month long-sleeve bodysuits",6,""],
+  ["c-body-s","6–9 month short-sleeve bodysuits",4,"For the warm days in spring."],
+  ["c-pants","6–9 month pants",5,""],
+  ["c-sleep","6–9 month footed sleepers",5,""],
+  ["c-fleece","Sweater or fleece jacket",2,""],
+  ["c-hat","Warm hat",1,"For outdoors only."],
+  ["c-socks","Pairs of socks",6,""],
+  ["c-sack","Sleep sacks in the next size",2,""]]],
+ ["Starting solid foods",[
+  ["c-chair","High chair",1,"With a harness and a footrest."],
+  ["c-sbib","Silicone bibs with a pocket",3,""],
+  ["c-spoon","Soft-tip spoons",6,""],
+  ["c-bowl","Suction bowls or plates",3,""],
+  ["c-cup","Open cups or straw cups",2,""],
+  ["c-mat","Floor mat for under the high chair",1,"Optional."],
+  ["c-store","Small food storage containers",6,""]]],
+ ["Diapering",[
+  ["c-d-3","Boxes of size 3 diapers",4,""],
+  ["c-wipes","Packs of wipes",8,""]]],
+ ["Safety for a crawler",[
+  ["c-gate","Baby gates",2,"Use a hardware-mounted gate at the top of stairs."],
+  ["c-outlet","Pack of outlet covers",1,""],
+  ["c-lock","Pack of cabinet and drawer locks",1,""],
+  ["c-anchor","Furniture anchor kit",1,"For dressers, bookcases and TVs."],
+  ["c-corner","Pack of corner guards",1,""]]],
+ ["Health and care",[
+  ["c-tbrush","Baby toothbrushes",2,"From the first tooth."],
+  ["c-tpaste","Fluoride toothpaste",1,"A smear the size of a grain of rice."],
+  ["c-sun","Mineral sunscreen, SPF 30 or higher",1,"From 6 months. Shade and clothing still come first."]]],
+ ["Play and travel",[
+  ["c-cups","Set of stacking cups",1,""],
+  ["c-balls","Soft balls",2,""],
+  ["c-books","Board books",5,""],
+  ["c-yard","Travel crib or play yard",1,"For trips, and as a safe spot at home."]]]
+]},
+{title:"9 to 12 months", short:"9 to 12 mo", from:9, note:"April to July. Hot again, so summer clothes and sun and water gear. The baby may pull up, cruise and take first steps.", groups:[
+ ["Clothes",[
+  ["d-body","9–12 month short-sleeve bodysuits or T-shirts",8,""],
+  ["d-shorts","Shorts",5,""],
+  ["d-romper","Rompers",3,""],
+  ["d-pj","Light pajamas",5,""],
+  ["d-sunhat","Wide-brim sun hats",2,""],
+  ["d-swim","Swimsuits or rash guards",2,""],
+  ["d-swimd","Reusable swim diapers",2,""],
+  ["d-shoes","Pair of soft-soled shoes",1,"For walking outdoors. Barefoot is fine indoors."],
+  ["d-sack","Light sleep sacks in the next size",2,""],
+  ["d-12m","12-month outfits for after the first birthday",6,""]]],
+ ["Diapering",[
+  ["d-d-4","Boxes of size 3 or 4 diapers",4,"6 to 8 a day. Choose the size by weight."],
+  ["d-wipes","Packs of wipes",8,""]]],
+ ["Feeding",[
+  ["d-snack","Snack containers",2,""],
+  ["d-cups","Extra straw or open cups",2,""],
+  ["d-uten","Sets of toddler utensils",2,""]]],
+ ["Car and outings",[
+  ["d-conv","Convertible car seat",1,"When the baby reaches the infant seat's height or weight limit. Keep it rear-facing."],
+  ["d-conv2","Second convertible seat for the other car",1,"Optional."],
+  ["d-sun","Mineral sunscreen, SPF 30 or higher",2,""],
+  ["d-tent","Pop-up shade tent or beach umbrella",1,"Optional."]]],
+ ["Bath and safety",[
+  ["d-bmat","Non-slip bath mat",1,"For the move to the big tub. Never leave the baby alone in water."],
+  ["d-btoys","Set of bath toys",1,""],
+  ["d-gate","Extra baby gate",1,"Optional, as the baby reaches more rooms."]]],
+ ["Play",[
+  ["d-push","Sturdy push toy",1,"One the baby walks behind. Not a sit-in walker."],
+  ["d-sorter","Shape sorter or stacking rings",1,""],
+  ["d-books","Board books",5,""],
+  ["d-music","Simple musical toy",1,""]]]
+]}
+];
+
 /* ---------- State ---------- */
 /* What the views read. It is rebuilt from `state` by derive(). */
 const S = {loaded:false, settings:{}, checks:{}, by:{}, visits:[]};
-const UI = {tab:"today", list:"bag", open:new Set(), sheet:null, armed:null};
+const UI = {tab:"today", list:"bag", open:new Set(), sheet:null, armed:null, shopStage:null, shopLeft:false};
 const TABS = ["today","weeks","lists","visits","baby"];
 
 /* ---------- Saved data: one document that two phones can merge ----------
@@ -756,7 +962,7 @@ const TABS = ["today","weeks","lists","visits","baby"];
    settings: {field: {v, u}}   checks: {id: {v: 1 or 0, u}}   visits: {id: {...fields, u} or {del:1, u}}
    events (baby log): {id: {t, at, end, k, oz, min, u} or {del:1, at, u}} */
 const STATE_KEY = "babyplan.state.v1", KEEP_DAYS = 60;
-const MAPS = ["settings","checks","visits","events","custom","names","likes","kicks","contr","growth"];
+const MAPS = ["settings","checks","visits","events","custom","names","likes","kicks","contr","growth","shop"];
 let state = {v:1}; MAPS.forEach(k => { state[k] = {}; });
 /* The name of whoever uses this phone. It stays on the phone and labels what they tick or log. */
 let ME = ""; try { ME = localStorage.getItem("babyplan.me") || ""; } catch (e) {}
@@ -1074,7 +1280,7 @@ function nextVisitCard(){
 function listsCard(){
   const row = (key, name) => { const p = listProgress(key); return '<a class="linkrow" href="#lists" data-act="list" data-list="' + key + '"><b>' + name + "</b><span>" + p[0] + " of " + p[1] + "</span></a>"; };
   const n = live("names").length;
-  return '<section class="card"><h2>Lists</h2><div>' + row("bag", "Hospital bag") + row("safety", "Safety") + row("papers", "Money and paperwork") + '<a class="linkrow" href="#lists" data-act="list" data-list="names"><b>Baby names</b><span>' + plural(n, "name") + "</span></a></div></section>";
+  return '<section class="card"><h2>Lists</h2><div><a class="linkrow" href="#lists" data-act="list" data-list="shop"><b>Shopping list</b><span>' + shopLeftCount(shopNow()) + ' to buy now</span></a>' + row("bag", "Hospital bag") + row("safety", "Safety") + row("papers", "Money and paperwork") + '<a class="linkrow" href="#lists" data-act="list" data-list="names"><b>Baby names</b><span>' + plural(n, "name") + "</span></a></div></section>";
 }
 function fmtRange(a, b){ return b ? fmtShort(a) + " to " + fmtShort(b) : fmtDay(a); }
 function keyDatesCard(){
@@ -1135,10 +1341,65 @@ function namesHtml(){
   if (rest.length) h += '<section class="card"><h2>' + (both.length ? "Other names" : "Names") + "</h2><div>" + rest.map(row).join("") + "</div></section>";
   return h;
 }
+/* ----- Shopping list ----- */
+/* The stage that fits the baby's age today: before the birth it is the first one. */
+function shopNow(){
+  if (!hasBorn()) return 0;
+  const days = dayNum(new Date()) - dayNum(parseYmd(S.settings.born));
+  return Math.max(0, Math.min(SHOP.length - 1, Math.floor(days / 30.44 / 3)));
+}
+function shopMonths(st){
+  const base = hasBorn() ? S.settings.born : S.settings.dueDate;
+  if (!isYmd(base)) return "";
+  const a = parseYmd(base), b = parseYmd(base), m = d => d.toLocaleDateString("en-US", {month:"short"});
+  a.setMonth(a.getMonth() + st.from); b.setMonth(b.getMonth() + st.from + 3);
+  return m(a) + " to " + m(b) + " " + b.getFullYear();
+}
+/* Every item of one stage, with what is saved for it: {id, name, note, group, qty, have, left, skip, own}. */
+function shopItems(si){
+  const out = [], one = (id, name, qty, note, group, own) => {
+    const r = rec(state.shop[id]) || {}, q = r.q != null ? +r.q : qty, have = +r.h || 0, skip = !!r.x;
+    out.push({id, name, note, group, qty:q, have, skip, own, left: skip ? 0 : Math.max(0, q - have)});
+  };
+  SHOP[si].groups.forEach(g => g[1].forEach(it => one(it[0], it[1], it[2], it[3], g[0], false)));
+  live("custom").filter(c => c.k === "shop" && c.st === si).sort((a, b) => (a.id < b.id ? -1 : 1)).forEach(c => one("c-" + c.id, c.t, +c.q || 1, c.by ? "Added by " + c.by : "Added by you", "Your own items", true));
+  return out;
+}
+const shopLeftCount = si => shopItems(si).filter(i => i.left > 0).length;
+function shopRow(i){
+  const state_ = i.skip ? "Skipped" : i.left ? i.left + " to buy" : "Covered";
+  return '<div class="shop' + (i.skip ? " skip" : i.left ? "" : " done") + '"><button type="button" class="sname" data-act="shop-edit" data-id="' + esc(i.id) + '"><b>' + esc(i.name) + "</b>" + (i.note ? "<small>" + esc(i.note) + "</small>" : "") + '</button><div class="sline"><div class="step"><button type="button" data-act="shop-dec" data-id="' + esc(i.id) + '" aria-label="One fewer">−</button><span><b>' + i.have + "</b> of " + i.qty + '</span><button type="button" data-act="shop-inc" data-id="' + esc(i.id) + '" aria-label="One more">+</button></div><span class="left">' + state_ + "</span></div></div>";
+}
+function shopHtml(){
+  const si = UI.shopStage == null ? shopNow() : UI.shopStage, st = SHOP[si], items = shopItems(si);
+  const covered = items.filter(i => !i.left).length, pieces = items.reduce((n, i) => n + i.left, 0);
+  let h = '<div class="chips">' + SHOP.map((x, k) => '<button type="button" class="chipbtn" data-act="shop-stage" data-i="' + k + '" aria-pressed="' + (k === si) + '">' + x.short + "<small>" + shopLeftCount(k) + " to buy</small></button>").join("") + "</div>";
+  h += '<section class="card"><p class="eyebrow">' + (shopMonths(st) || "Shopping list") + "</p><h2>" + st.title + '</h2><p class="sub">' + st.note + '</p><div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile"><span>Covered</span><b>' + covered + " of " + items.length + '</b><small>kinds of item</small></div><div class="tile"><span>Still to buy</span><b>' + pieces + '</b><small>pieces in all</small></div></div>' +
+    '<div class="btnrow"><button type="button" class="btn ghost" data-act="shop-left" aria-pressed="' + UI.shopLeft + '">' + (UI.shopLeft ? "Show everything" : "Show only what is left") + '</button><button type="button" class="btn ghost" data-act="shop-copy">Copy the to-buy list</button></div></section>';
+  const groups = st.groups.map(g => g[0]).concat(items.some(i => i.own) ? ["Your own items"] : []);
+  groups.forEach(g => {
+    const rows = items.filter(i => i.group === g && (!UI.shopLeft || i.left > 0));
+    if (rows.length) h += '<section class="card"><h2>' + g + "</h2><div>" + rows.map(shopRow).join("") + "</div></section>";
+  });
+  if (UI.shopLeft && !pieces) h += '<section class="card"><h2>Nothing left to buy</h2><p class="sub">Everything for this stage is covered.</p></section>';
+  h += addBtn('data-k="shop" data-st="' + si + '"', "Add your own item") + '<p class="note">Tap + when you buy or are given one. Tap an item to change how many you need or to skip it. Quantities assume laundry every two or three days. This is a starting point, not a rule: count gifts and hand-me-downs, and check safety recalls on anything second-hand.</p>';
+  return h;
+}
+function shopCopyText(){
+  const si = UI.shopStage == null ? shopNow() : UI.shopStage, st = SHOP[si], items = shopItems(si).filter(i => i.left > 0), out = ["To buy: " + st.title + (shopMonths(st) ? " (" + shopMonths(st) + ")" : "")];
+  [...new Set(items.map(i => i.group))].forEach(g => { out.push("", g); items.filter(i => i.group === g).forEach(i => out.push("- " + i.left + " × " + i.name)); });
+  return out.join("\n");
+}
+function shopStep(id, by){
+  const r = rec(state.shop[id]) || {}, h = Math.max(0, Math.min(99, (+r.h || 0) + by)), next = Object.assign({}, r, {h}, mine());
+  delete next.del;
+  Store.put("shop", id, next);
+}
 function viewLists(){
-  const tabs = [["bag","Bag"],["safety","Safety"],["papers","Papers"],["names","Names"]];
+  const tabs = [["shop","Shopping"],["bag","Bag"],["safety","Safety"],["papers","Papers"],["names","Names"]];
   let h = '<div class="seg" role="group" aria-label="Choose a list">' + tabs.map(t => '<button type="button" data-act="list" data-list="' + t[0] + '" aria-pressed="' + (UI.list === t[0]) + '">' + t[1] + "</button>").join("") + "</div>";
   if (UI.list === "names") return h + namesHtml();
+  if (UI.list === "shop") return h + shopHtml();
   const L = LISTS[UI.list], pr = listProgress(UI.list);
   h += '<p class="count" style="margin:0 2px">' + L.title + ": " + pr[0] + " of " + pr[1] + " done</p>";
   L.sections.forEach((sec, si) => {
@@ -1360,8 +1621,13 @@ function openSheet(kind, id, vals, ctx){
     h = "<h2>Log a diaper</h2>" + choice("d-kind", {wet:"Wet", dirty:"Dirty", both:"Both"}, v["d-kind"] || "wet") + field("d-at","When","datetime-local", v["d-at"] ?? nowLocal()) + buttons("Save diaper");
   }
   else if (kind === "custom") {
-    const x = id ? state.custom[id] : null, job = (x || ctx || {}).k === "job";
-    h = "<h2>" + (id ? "Edit" : "Add") + (job ? " your own job" : " your own item") + "</h2>" + field("x-text", job ? "What needs doing" : "Item","text", x ? x.t : "", 'maxlength="140" autocomplete="off"') + buttons("Save", !!id);
+    const x = id ? state.custom[id] : null, k = (x || ctx || {}).k, job = k === "job";
+    h = "<h2>" + (id ? "Edit" : "Add") + (job ? " your own job" : " your own item") + "</h2>" + field("x-text", job ? "What needs doing" : "Item","text", x ? x.t : "", 'maxlength="140" autocomplete="off"') + (k === "shop" ? field("x-qty","How many you need","number", 1, 'min="1" max="99" step="1" inputmode="numeric"') : "") + buttons("Save", !!id);
+  } else if (kind === "shopitem") {
+    const own = id.startsWith("c-"), it = SHOP.flatMap((st, k) => shopItems(k)).find(i => i.id === id) || {name:"", qty:1, have:0};
+    h = "<h2>" + esc(own ? "Your own item" : it.name) + "</h2>" + (it.note && !own ? '<p class="sub">' + esc(it.note) + "</p>" : "") + (own ? field("sq-name","Item","text", it.name, 'maxlength="140" autocomplete="off"') : "") +
+      '<div class="two">' + field("sq-need","How many you need","number", it.qty, 'min="0" max="99" step="1" inputmode="numeric"') + field("sq-have","How many you have","number", it.have, 'min="0" max="99" step="1" inputmode="numeric"') + "</div>" +
+      choice("sq-x", {need:"We need this", skip:"Skip it"}, it.skip ? "skip" : "need") + buttons("Save", own);
   } else if (kind === "name") {
     h = "<h2>Add a name</h2>" + field("n-text","Name","text","", 'maxlength="40" autocomplete="off"') + buttons("Add");
   } else if (kind === "growth") {
@@ -1462,7 +1728,16 @@ function submitSheet(){
   else if (k === "custom") {
     const t = val("x-text"); if (!t) return toast("Type what needs doing.");
     const old = UI.sheet.id ? state.custom[UI.sheet.id] : null;
-    Store.put("custom", UI.sheet.id || rid(), old ? Object.assign({}, old, {t}) : Object.assign({}, UI.sheet.ctx, {t}, mine()));
+    const q = Math.max(1, Math.min(99, parseInt(val("x-qty"), 10) || 1));
+    Store.put("custom", UI.sheet.id || rid(), old ? Object.assign({}, old, {t}) : Object.assign({}, UI.sheet.ctx, {t}, UI.sheet.ctx && UI.sheet.ctx.k === "shop" ? {q} : {}, mine()));
+  } else if (k === "shopitem") {
+    const id = UI.sheet.id, n = i => Math.max(0, Math.min(99, parseInt(val(i), 10) || 0)), body = Object.assign({h: n("sq-have"), q: n("sq-need")}, picked("sq-x") === "skip" ? {x: 1} : {}, mine());
+    if (id.startsWith("c-")) {
+      const cid = id.slice(2), name = val("sq-name");
+      if (!name) return toast("Type the item.");
+      if (state.custom[cid]) state.custom[cid] = Object.assign({}, state.custom[cid], {t: name, q: body.q || 1, u: Date.now()});
+    }
+    Store.put("shop", id, body);
   } else if (k === "name") {
     const n = val("n-text"); if (!n) return toast("Type a name.");
     if (live("names").some(x => x.n.toLowerCase() === n.toLowerCase())) return toast("That name is already on the list.");
@@ -1516,7 +1791,13 @@ function act(el){
     const q = questionsFor(val("v-date")); if (!q) return;
     addQuestions(a === "q-all" ? q.list : [q.list[+el.dataset.i]]);
   }
-  else if (a === "custom-new") openSheet("custom", null, null, el.dataset.k === "job" ? {k:"job", w:+el.dataset.w} : {k:"item", l:el.dataset.l, s:+el.dataset.s});
+  else if (a === "custom-new") openSheet("custom", null, null, el.dataset.k === "job" ? {k:"job", w:+el.dataset.w} : el.dataset.k === "shop" ? {k:"shop", st:+el.dataset.st} : {k:"item", l:el.dataset.l, s:+el.dataset.s});
+  else if (a === "shop-stage") { UI.shopStage = +el.dataset.i; render(); $("#view").scrollTop = 0; }
+  else if (a === "shop-left") { UI.shopLeft = !UI.shopLeft; render(); }
+  else if (a === "shop-inc") shopStep(el.dataset.id, 1);
+  else if (a === "shop-dec") shopStep(el.dataset.id, -1);
+  else if (a === "shop-edit") openSheet("shopitem", el.dataset.id);
+  else if (a === "shop-copy") { const t = shopCopyText(); if (t.split("\n").length < 2) toast("Nothing left to buy in this stage."); else copyText(t, "To-buy list copied. Paste it into a note or your registry."); }
   else if (a === "custom-edit") openSheet("custom", el.dataset.id);
   else if (a === "dates") openSheet("dates");
   else if (a === "name-new") openSheet("name");
@@ -1564,7 +1845,7 @@ function act(el){
   else if (a === "import-open") openSheet("import");
   else if (a === "close") closeSheet();
   else if (a === "sheet-delete") {
-    if (el.dataset.sure) { const id = UI.sheet.id, k = UI.sheet.kind; closeSheet(); if (k === "visit") Store.deleteVisit(id); else if (k === "custom") Store.drop("custom", id); else if (k === "growth") Store.drop("growth", id); }
+    if (el.dataset.sure) { const id = UI.sheet.id, k = UI.sheet.kind; closeSheet(); if (k === "visit") Store.deleteVisit(id); else if (k === "custom") Store.drop("custom", id); else if (k === "growth") Store.drop("growth", id); else if (k === "shopitem" && id.startsWith("c-")) Store.drop("custom", id.slice(2)); }
     else { el.dataset.sure = "1"; el.textContent = "Tap again to delete"; }
   }
 }

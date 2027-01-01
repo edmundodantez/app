@@ -20,6 +20,13 @@ does not touch.
 - **Key dates** (on Today): the usual windows for screenings, the anatomy
   ultrasound, the glucose test, Tdap and the group B strep test, plus term
   dates, all worked out from the due date.
+- **Shopping list** (Lists → Shopping): about 140 things to buy from birth to
+  12 months, in four stages of three months, each with a suggested quantity.
+  Tap + when you buy or receive one; the app shows how many you have and how
+  many are still to buy, per item and per stage. You can change any quantity,
+  skip an item, add your own, and copy the to-buy list as text for a registry.
+  The recommendations are written for a baby born in July in a warm climate;
+  each stage shows its months, worked out from the due date or birth date.
 - **Lists**: hospital bag, safety (car seat, safe sleep, home, warning signs),
   money and paperwork with deadlines, and a shared shortlist of baby names
   where each of you marks favourites. You can add your own items to any list.
